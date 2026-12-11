@@ -1,0 +1,34 @@
+{
+  "source_revision": "1895d300d8ac936401689b26389f51cbd36530eb",
+  "dit_weight_revision": "59cccf49f2d2dd27418ae7a04b82b10868d455c2",
+  "dit_loading": "official class, strict load of identical Diffusers DiT tensor files",
+  "vae_assets": "Wan-AI/Wan2.1-I2V-14B-480P@6b73f84e66371cdfe870c72acd6826e1d61cf279",
+  "text_encoder_assets": "cached Wan2.2-TI2V-5B shared UMT5 BF16 checkpoint",
+  "prompt": "A serene lakeside scene with a lone tree standing in calm water, surrounded by distant snow-capped mountains under a bright blue sky with drifting white clouds \u2014 gentle ripples reflect the tree and sky, creating a tranquil, meditative atmosphere.",
+  "seed": 42,
+  "shape": [
+    201,
+    464,
+    832,
+    3
+  ],
+  "attention": "vLLM 0.34 bundled FA2 via keyword-only API adapter; not standalone flash-attn",
+  "local_attn_size": 18,
+  "sink_size": 9,
+  "chunk_size": 3,
+  "shift": 10,
+  "timestep_indices": [
+    0,
+    250,
+    500,
+    750
+  ],
+  "dtype": "BF16 DiT, native FP32 VAE",
+  "sp": 1,
+  "offload_model": true,
+  "torch": "2.14.0+cu130",
+  "cuda_runtime": "13.0",
+  "device": "NVIDIA L20X",
+  "tf32": false,
+  "pixel_format": "uint8 RGB before video encoding"
+}

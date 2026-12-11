@@ -1,0 +1,42 @@
+{
+  "official_DiT_keys": 1421,
+  "torch": "2.14.0+cu130",
+  "inputs": {
+    "Wan2.1_VAE.pth": {
+      "sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981",
+      "bytes": 507609880
+    },
+    "models_t5_umt5-xxl-enc-bf16.pth": {
+      "sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d",
+      "bytes": 11361920418
+    },
+    "google/umt5-xxl/special_tokens_map.json": {
+      "sha256": "7b8a9f5040adb67b5805abdfd42c1f8d0f3d0e711f10726580eb3789cd0ad61d",
+      "bytes": 6623
+    },
+    "google/umt5-xxl/spiece.model": {
+      "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458",
+      "bytes": 4548313
+    },
+    "google/umt5-xxl/tokenizer.json": {
+      "sha256": "6e197b4d3dbd71da14b4eb255f4fa91c9c1f2068b20a2de2472967ca3d22602b",
+      "bytes": 16837417
+    },
+    "google/umt5-xxl/tokenizer_config.json": {
+      "sha256": "ed9a3a8b0faa71a70a32847e0435fe036e6e112d4df4edb7bb48a921e344dc05",
+      "bytes": 61728
+    },
+    "example03/image.jpg": {
+      "sha256": "6ee3dacfef32cfef504dd698adb8a660cf15f686535c52fed4903fef27c0edd0",
+      "bytes": 1245451
+    },
+    "example03/poses.npy": {
+      "sha256": "bd0a23a696e184b0b43e7767eb432bfe644690560fe327fa96961affc941c404",
+      "bytes": 17344
+    },
+    "example03/intrinsics.npy": {
+      "sha256": "821fca6cf957ae8fbb1181307f02479efb1705e04c9e05734cd02fb43462e082",
+      "bytes": 4432
+    }
+  }
+}

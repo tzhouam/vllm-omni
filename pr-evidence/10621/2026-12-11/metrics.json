@@ -1,0 +1,55 @@
+{
+  "quality_method": {
+    "format": "unencoded RGB8, full 201 frames at 832x464; data_range=255",
+    "psnr": "both global-MSE PSNR and arithmetic mean of per-frame PSNR are reported",
+    "ssim": "arithmetic mean of per-frame skimage structural_similarity, channel_axis=-1, data_range=255, win_size=7, gaussian_weights=False, use_sample_covariance=True",
+    "skimage_version": "0.26.0",
+    "exact_match_psnr": "Infinity (exact match); CSV uses inf; exact frame counts are explicit",
+    "attention_reference": "official source 1895d300 with vLLM0.34 bundled FA2 adapter; not the historical standalone build"
+  },
+  "quality": {
+    "baseline": {
+      "global_psnr_db": 13.297186638454699,
+      "mean_frame_psnr_db": 14.780028687979172,
+      "exact_frame_count": 0,
+      "mean_frame_ssim": 0.43195769610491713
+    },
+    "candidate": {
+      "global_psnr_db": 18.137663531458436,
+      "mean_frame_psnr_db": 20.574893312048335,
+      "exact_frame_count": 0,
+      "mean_frame_ssim": 0.6505216001156269
+    }
+  },
+  "timing": {
+    "baseline": {
+      "n": 3,
+      "request_seconds": [
+        41.63147421553731,
+        41.646141765639186,
+        41.5658111628145
+      ],
+      "mean_request_seconds": 41.61447571466366,
+      "mean_interval_chunks_8_to_15_seconds": 2.4953974035258093,
+      "warmup_seconds_excluded": 45.4625214189291,
+      "measurement": "client AsyncOmni wall time through stream completion; includes transport/postprocess"
+    },
+    "candidate": {
+      "n": 3,
+      "request_seconds": [
+        42.63501055166125,
+        42.55851967819035,
+        42.44055435247719
+      ],
+      "mean_request_seconds": 42.54469486077627,
+      "mean_interval_chunks_8_to_15_seconds": 2.5526496496361992,
+      "warmup_seconds_excluded": 46.61001450009644,
+      "measurement": "client AsyncOmni wall time through stream completion; includes transport/postprocess"
+    }
+  },
+  "raw_rgb_sha256": {
+    "baseline": "0a8ce4211ba2d70d48d2e1476e483846e2f9bcd5350b95dafaf57526189fa12e",
+    "candidate": "cd912e85cf09f99c886161115b5d74ed8b68850563f8916cf6bc3926f95f034d",
+    "official": "fb6ca27a67f2bd50633c588386d019d1f42e342dead0e6f0a41f2b9a02c54a15"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "source_revision": "bc7a0f487937cc16f2bc5dcfc3a48713cd3dd51e",
+  "weight_revision": "59cccf49f2d2dd27418ae7a04b82b10868d455c2",
+  "seed": 42,
+  "frames": 201,
+  "height": 464,
+  "width": 832,
+  "steps": 4,
+  "flow_shift": 10,
+  "prompt": "A serene lakeside scene with a lone tree standing in calm water, surrounded by distant snow-capped mountains under a bright blue sky with drifting white clouds \u2014 gentle ripples reflect the tree and sky, creating a tranquil, meditative atmosphere.",
+  "model_config": {
+    "lingbot_action_root": "<official checkout>/examples",
+    "ar_diffusion_height": 464,
+    "ar_diffusion_width": 832,
+    "ar_diffusion_kv_config": {
+      "gpu_memory_fraction": 0.6,
+      "warmup_cudagraph": false
+    },
+    "lingbot_reuse_last_step_kv": false,
+    "lingbot_share_first_block_kv": false,
+    "lingbot_vae_spatial_sharding": false,
+    "lingbot_vae_decode_fast_path": false
+  },
+  "mode": "capture",
+  "torch": "2.14.0+cu130",
+  "vllm": "0.34.0",
+  "diffusers": "0.42.0",
+  "transformers": "5.22.0",
+  "cuda_runtime": "13.0",
+  "device": "NVIDIA L20X",
+  "tf32": false,
+  "attention_backend": "FLASH_ATTN",
+  "dtype": "bfloat16",
+  "sp": 1,
+  "tp": 1,
+  "enforce_eager": true,
+  "pixel_format": "uint8 RGB before video encoding"
+}
