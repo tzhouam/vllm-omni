@@ -22,3 +22,9 @@ Runs used driver 570.133.20, PyTorch 2.14.0+cu132, CUDA 13.2 and vLLM 0.35.0. Se
 [Control measurements](control/summary.csv) and [control windows](control/windows.csv) come from ba09f79bd0541ac670cceae9ab904468c1d9ffdb on the same two GPUs immediately before the SP2 candidate. Each scene's MP4 has the same SHA-256 digest in both runs. Use the SP2 links above for either version. The control used the same optimized deployment with the original complex rotation. This fixed-order comparison isolates the source change, with possible clock and load variation.
 
 [Rotation microbenchmark](rope.json) records 24 alternating CUDA graph pairs on one L20X. The compiled implementations match on the tested inputs, including the separate FMA diagnostic. Eager and compiled results can differ on both implementations. The extrapolated savings cover only the isolated operation. Use the session measurements above for actual end-to-end performance.
+
+## SP2 repeatability
+
+Two additional server starts on a different GPU pair kept the same generation contract. See the [summary with MP4 hashes](repeats/summary.csv), [second run](repeats/trial2.csv) and [third run](repeats/trial3.csv). The same three SP2 video hashes recur in every run. Only the original paired SP2 capture was scored for this candidate. The three runs contain 297 steady intervals in total.
+
+Verify the [file checksums](SHA256SUMS) with `sha256sum -c SHA256SUMS` from this directory.
