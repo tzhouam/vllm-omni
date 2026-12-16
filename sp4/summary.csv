@@ -1,0 +1,4 @@
+case,camera_pattern,chunks,frames,total_bytes,ttfc_ms,steady_chunks,steady_p95_inter_arrival_ms,steady_mean_inter_arrival_ms,steady_max_inter_arrival_ms,all_p95_inter_arrival_ms,chunk_deadline_ms,video_rtf,steady_video_rtf,frames_per_second,slo_attainment,slo_violations,underrun_count,stall_ratio,steady_state_reached,wbench_floor_failures,vbench_floor_failures
+boardwalk-42,forward,40,477,45261495,844.5317,33,506.819414,501.181315,508.955216,508.251798,1000.0,0.510196,0.501181,23.520385,1.0,0,0,0.0,true,0,0
+blossom-42,orbit,40,477,46683506,717.588067,33,507.84788,503.952155,568.342416,512.539381,1000.0,0.510424,0.503952,23.509874,1.0,0,0,0.0,true,0,0
+street-42,hold,40,477,23099932,679.252138,33,512.555875,504.111727,520.774083,513.611447,1000.0,0.50894,0.504112,23.57842,1.0,0,0,0.0,true,0,0

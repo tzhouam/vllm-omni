@@ -1,0 +1,582 @@
+{
+  "artifacts": {
+    "all_manifest_members_verified": true,
+    "exported": {
+      "blossom-42": {
+        "benchmark": {
+          "digest_verified": true,
+          "sha256": "59b7da912e47ccc674c04435d9b2116f5dd1d23d8f09ad5fba59857682b2f769"
+        },
+        "rollout_video": {
+          "bytes": 46284186,
+          "digest_verified": true,
+          "exported_as": "blossom-42.mp4",
+          "exported_copy_sha256": "e2bc74126b39501c9476130cf4336cadc2027543386a0c7d6480cb5677ad35ed",
+          "sha256": "e2bc74126b39501c9476130cf4336cadc2027543386a0c7d6480cb5677ad35ed"
+        }
+      },
+      "boardwalk-42": {
+        "benchmark": {
+          "digest_verified": true,
+          "sha256": "055f1909268f058a931f03f2c8e02504cdb5cd95e09072165dbc6bd6bc38d185"
+        },
+        "rollout_video": {
+          "bytes": 46207152,
+          "digest_verified": true,
+          "exported_as": "boardwalk-42.mp4",
+          "exported_copy_sha256": "05d48d0e0b5e1d288d3fdfe01cef92d556a0c4bafb90797ba26695a96301f51a",
+          "sha256": "05d48d0e0b5e1d288d3fdfe01cef92d556a0c4bafb90797ba26695a96301f51a"
+        }
+      },
+      "street-42": {
+        "benchmark": {
+          "digest_verified": true,
+          "sha256": "9ae109fdef8d693851fc3a966c7e9b285368903076ff0ea898d6fb86794dc32e"
+        },
+        "rollout_video": {
+          "bytes": 23604578,
+          "digest_verified": true,
+          "exported_as": "street-42.mp4",
+          "exported_copy_sha256": "beb940734311cdb0ac7d8ac75e83180ed787be736239f84d102210faf4b1df01",
+          "sha256": "beb940734311cdb0ac7d8ac75e83180ed787be736239f84d102210faf4b1df01"
+        }
+      }
+    },
+    "manifest_members": 11,
+    "verified_digests": 11,
+    "verified_not_exported": [
+      {
+        "case": null,
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; content withheld from the public export because it may contain private metadata or raw data",
+        "role": "cleanup",
+        "sha256": "b81149dcddd0d0377944f9c7eab5e2b0d806f69ea4ab1640934d68a371a99905"
+      },
+      {
+        "case": null,
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; content withheld from the public export because it may contain private metadata or raw data",
+        "role": "precision_replay",
+        "sha256": "0214fd617a30acd8517d0668bbeade651528281947695373610a0142defbcdf4"
+      },
+      {
+        "case": "blossom-42",
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; only whitelisted summary fields derived from it are exported",
+        "role": "benchmark",
+        "sha256": "59b7da912e47ccc674c04435d9b2116f5dd1d23d8f09ad5fba59857682b2f769"
+      },
+      {
+        "case": "blossom-42",
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; content withheld from the public export because it may contain private metadata or raw data",
+        "role": "serve_result",
+        "sha256": "14312489a18bf811e09bda399926a5d840028f54f141a99cc1940819b6999e9f"
+      },
+      {
+        "case": "boardwalk-42",
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; only whitelisted summary fields derived from it are exported",
+        "role": "benchmark",
+        "sha256": "055f1909268f058a931f03f2c8e02504cdb5cd95e09072165dbc6bd6bc38d185"
+      },
+      {
+        "case": "boardwalk-42",
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; content withheld from the public export because it may contain private metadata or raw data",
+        "role": "serve_result",
+        "sha256": "d1f3c15263fcc990b0f6cef37181de588e505eac9b816a178bdf52adf2bb0208"
+      },
+      {
+        "case": "street-42",
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; only whitelisted summary fields derived from it are exported",
+        "role": "benchmark",
+        "sha256": "9ae109fdef8d693851fc3a966c7e9b285368903076ff0ea898d6fb86794dc32e"
+      },
+      {
+        "case": "street-42",
+        "content_exported": false,
+        "digest_verified": true,
+        "present_in_input": true,
+        "reason": "present in the input bundle and digest-verified against the manifest; content withheld from the public export because it may contain private metadata or raw data",
+        "role": "serve_result",
+        "sha256": "9e2c5fae49d4ee708ee0a7d3823f493737d3ced827aa4175b3f9cb0461c6029b"
+      }
+    ]
+  },
+  "export": {
+    "content": [
+      "<case>.mp4",
+      "summary.csv",
+      "windows.csv",
+      "scores.csv",
+      "summary.json"
+    ],
+    "exporter": "export.py",
+    "exporter_revision": "ba09f79bd",
+    "report": "#12116",
+    "sanitization": "whitelisted fields only: no filesystem paths, host or device identifiers, package inventories or raw logs"
+  },
+  "performance": {
+    "mean_steady_video_rtf": 0.868031,
+    "mean_video_rtf": 0.866133,
+    "pooled_all_p95_inter_arrival_ms": 878.471997,
+    "pooled_all_samples": 117,
+    "pooled_steady_p95_inter_arrival_ms": 876.33581,
+    "pooled_steady_samples": 99,
+    "scenes": {
+      "blossom-42": {
+        "all_p95_inter_arrival_ms": 879.44328,
+        "all_p95_matches_reported": true,
+        "camera_pattern": "orbit",
+        "chunk_deadline_ms": 1000.0,
+        "chunks": 40,
+        "frames": 477,
+        "frames_per_second": 13.801737,
+        "slo_attainment": 1.0,
+        "slo_violations": 0,
+        "stall_ratio": 0.0,
+        "steady_chunks": 33,
+        "steady_max_inter_arrival_ms": 879.352191,
+        "steady_mean_inter_arrival_ms": 870.879617,
+        "steady_p95_inter_arrival_ms": 877.865805,
+        "steady_state_reached": true,
+        "steady_video_rtf": 0.87088,
+        "steady_window_chunk_index": [
+          6,
+          38
+        ],
+        "total_bytes": 46239185,
+        "total_stall_ms": 0.0,
+        "ttfc_ms": 855.504658,
+        "underrun_count": 0,
+        "video_rtf": 0.869456
+      },
+      "boardwalk-42": {
+        "all_p95_inter_arrival_ms": 872.26791,
+        "all_p95_matches_reported": true,
+        "camera_pattern": "forward",
+        "chunk_deadline_ms": 1000.0,
+        "chunks": 40,
+        "frames": 477,
+        "frames_per_second": 13.882943,
+        "slo_attainment": 1.0,
+        "slo_violations": 0,
+        "stall_ratio": 0.0,
+        "steady_chunks": 33,
+        "steady_max_inter_arrival_ms": 875.282701,
+        "steady_mean_inter_arrival_ms": 864.685519,
+        "steady_p95_inter_arrival_ms": 871.440282,
+        "steady_state_reached": true,
+        "steady_video_rtf": 0.864686,
+        "steady_window_chunk_index": [
+          6,
+          38
+        ],
+        "total_bytes": 46147036,
+        "total_stall_ms": 0.0,
+        "ttfc_ms": 949.797165,
+        "underrun_count": 0,
+        "video_rtf": 0.86437
+      },
+      "street-42": {
+        "all_p95_inter_arrival_ms": 876.529531,
+        "all_p95_matches_reported": true,
+        "camera_pattern": "hold",
+        "chunk_deadline_ms": 1000.0,
+        "chunks": 40,
+        "frames": 477,
+        "frames_per_second": 13.879703,
+        "slo_attainment": 1.0,
+        "slo_violations": 0,
+        "stall_ratio": 0.0,
+        "steady_chunks": 33,
+        "steady_max_inter_arrival_ms": 878.393726,
+        "steady_mean_inter_arrival_ms": 868.527762,
+        "steady_p95_inter_arrival_ms": 875.364827,
+        "steady_state_reached": true,
+        "steady_video_rtf": 0.868528,
+        "steady_window_chunk_index": [
+          6,
+          38
+        ],
+        "total_bytes": 23600180,
+        "total_stall_ms": 0.0,
+        "ttfc_ms": 818.938319,
+        "underrun_count": 0,
+        "video_rtf": 0.864572
+      }
+    }
+  },
+  "precision": {
+    "atol": 0.04,
+    "baseline": {
+      "artifact_sha256": "0214fd617a30acd8517d0668bbeade651528281947695373610a0142defbcdf4",
+      "code_revision": "980d9e5858956e1dfdd50be294bf755799986846",
+      "model_assets_sha256": "18f352ed2b20b48ca8ccf5de3489d961571f3d180d2abe710828bb5c2613fa81",
+      "platform_class": "reference (recorded on the reference platform, not this run)",
+      "recorded_profile_sha256": "a4ebefce5bba78a9341046af96ebfddf08c4bcf559d9ce5e32cd3995437eae8b",
+      "weight_revision": "59cccf49f2d2dd27418ae7a04b82b10868d455c2"
+    },
+    "comparison_passed": true,
+    "comparison_status": "sampled_baseline",
+    "dtype": "bfloat16",
+    "max_abs_error": {
+      "output/decoded": 0.0
+    },
+    "measurement_scope": "Finite fixed-input replay measurements; tensor error, PSNR and SSIM need a stored reference.",
+    "operation": "wan_vae_decode",
+    "passed": true,
+    "rtol": 0.0,
+    "sample_count": 64,
+    "scope": "fixed_input_vae_regression",
+    "suite_passed": true,
+    "tolerance_rationale": "Initial absolute point regression tolerance: about5.1 RGB levels before quantization for normalized[-1,1] output, informed by Bagel pixel regression; not calibrated from repeated LingBot runs.",
+    "violations": 0
+  },
+  "profile": {
+    "cards": 2,
+    "dies": 2,
+    "height": 480,
+    "note": "SP degree and card count are taken from the run manifest; the manifest's hardware label names the reference platform for the recorded baselines and floors, not the platform this candidate ran on",
+    "precision": "bfloat16",
+    "sp_degree": 2,
+    "width": 832
+  },
+  "quality": {
+    "failures": [],
+    "floors_derivation": "vllm-omni Buildkite build 19532 at d60e82c0d5deeaed6c7bbcb7725f12d02e694f82: each recorded score minus 0.05, rounded down to 4 decimals. The largest per-dimension difference against CUDA build 18935 was 0.0175. Binary dynamic_degree is recorded only.",
+    "gates_evaluated": 33,
+    "gates_failed": 0,
+    "recorded_only_dimensions": [
+      "vbench/dynamic_degree",
+      "wbench/dynamic_degree"
+    ],
+    "scores": {
+      "vbench": {
+        "blossom-42": {
+          "aesthetic_quality": {
+            "floor": 0.7875,
+            "margin": 0.048619,
+            "ruling": "pass",
+            "score": 0.836119
+          },
+          "background_consistency": {
+            "floor": 0.8838,
+            "margin": 0.05821,
+            "ruling": "pass",
+            "score": 0.94201
+          },
+          "dynamic_degree": {
+            "floor": null,
+            "margin": null,
+            "ruling": "recorded_only",
+            "score": 0.0
+          },
+          "imaging_quality": {
+            "floor": 0.7116,
+            "margin": 0.059514,
+            "ruling": "pass",
+            "score": 0.771114
+          },
+          "motion_smoothness": {
+            "floor": 0.9284,
+            "margin": 0.047902,
+            "ruling": "pass",
+            "score": 0.976302
+          },
+          "subject_consistency": {
+            "floor": 0.8893,
+            "margin": 0.045739,
+            "ruling": "pass",
+            "score": 0.935039
+          },
+          "temporal_flickering": {
+            "floor": 0.8948,
+            "margin": 0.051204,
+            "ruling": "pass",
+            "score": 0.946004
+          }
+        },
+        "boardwalk-42": {
+          "aesthetic_quality": {
+            "floor": 0.6177,
+            "margin": 0.063445,
+            "ruling": "pass",
+            "score": 0.681145
+          },
+          "background_consistency": {
+            "floor": 0.9096,
+            "margin": 0.058734,
+            "ruling": "pass",
+            "score": 0.968334
+          },
+          "dynamic_degree": {
+            "floor": null,
+            "margin": null,
+            "ruling": "recorded_only",
+            "score": 0.0
+          },
+          "imaging_quality": {
+            "floor": 0.7427,
+            "margin": 0.054098,
+            "ruling": "pass",
+            "score": 0.796798
+          },
+          "motion_smoothness": {
+            "floor": 0.929,
+            "margin": 0.051012,
+            "ruling": "pass",
+            "score": 0.980012
+          },
+          "subject_consistency": {
+            "floor": 0.8871,
+            "margin": 0.057165,
+            "ruling": "pass",
+            "score": 0.944265
+          },
+          "temporal_flickering": {
+            "floor": 0.8978,
+            "margin": 0.053987,
+            "ruling": "pass",
+            "score": 0.951787
+          }
+        },
+        "street-42": {
+          "aesthetic_quality": {
+            "floor": 0.4183,
+            "margin": 0.098987,
+            "ruling": "pass",
+            "score": 0.517287
+          },
+          "background_consistency": {
+            "floor": 0.8229,
+            "margin": 0.110477,
+            "ruling": "pass",
+            "score": 0.933377
+          },
+          "dynamic_degree": {
+            "floor": null,
+            "margin": null,
+            "ruling": "recorded_only",
+            "score": 1.0
+          },
+          "imaging_quality": {
+            "floor": 0.7473,
+            "margin": 0.051158,
+            "ruling": "pass",
+            "score": 0.798458
+          },
+          "motion_smoothness": {
+            "floor": 0.9084,
+            "margin": 0.05658,
+            "ruling": "pass",
+            "score": 0.96498
+          },
+          "subject_consistency": {
+            "floor": 0.8461,
+            "margin": 0.07268,
+            "ruling": "pass",
+            "score": 0.91878
+          },
+          "temporal_flickering": {
+            "floor": 0.8755,
+            "margin": 0.072247,
+            "ruling": "pass",
+            "score": 0.947747
+          }
+        }
+      },
+      "wbench": {
+        "blossom-42": {
+          "aesthetic_quality": {
+            "floor": 0.7803,
+            "margin": 0.046782,
+            "ruling": "pass",
+            "score": 0.827082
+          },
+          "dynamic_degree": {
+            "floor": null,
+            "margin": null,
+            "ruling": "recorded_only",
+            "score": 0.0
+          },
+          "hpsv3_quality": {
+            "floor": 0.7874,
+            "margin": 0.013362,
+            "ruling": "pass",
+            "score": 0.800762
+          },
+          "imaging_quality": {
+            "floor": 0.629,
+            "margin": 0.04021,
+            "ruling": "pass",
+            "score": 0.66921
+          },
+          "motion_smoothness": {
+            "floor": 0.9154,
+            "margin": 0.051626,
+            "ruling": "pass",
+            "score": 0.967026
+          },
+          "temporal_flickering": {
+            "floor": 0.8623,
+            "margin": 0.049548,
+            "ruling": "pass",
+            "score": 0.911848
+          }
+        },
+        "boardwalk-42": {
+          "aesthetic_quality": {
+            "floor": 0.6318,
+            "margin": 0.060892,
+            "ruling": "pass",
+            "score": 0.692692
+          },
+          "dynamic_degree": {
+            "floor": null,
+            "margin": null,
+            "ruling": "recorded_only",
+            "score": 0.0
+          },
+          "hpsv3_quality": {
+            "floor": 0.8186,
+            "margin": 0.059612,
+            "ruling": "pass",
+            "score": 0.878212
+          },
+          "imaging_quality": {
+            "floor": 0.6656,
+            "margin": 0.061027,
+            "ruling": "pass",
+            "score": 0.726627
+          },
+          "motion_smoothness": {
+            "floor": 0.9246,
+            "margin": 0.050757,
+            "ruling": "pass",
+            "score": 0.975357
+          },
+          "temporal_flickering": {
+            "floor": 0.8735,
+            "margin": 0.053091,
+            "ruling": "pass",
+            "score": 0.926591
+          }
+        },
+        "street-42": {
+          "aesthetic_quality": {
+            "floor": 0.4267,
+            "margin": 0.10198,
+            "ruling": "pass",
+            "score": 0.52868
+          },
+          "dynamic_degree": {
+            "floor": null,
+            "margin": null,
+            "ruling": "recorded_only",
+            "score": 1.0
+          },
+          "hpsv3_quality": {
+            "floor": 0.8627,
+            "margin": 0.092311,
+            "ruling": "pass",
+            "score": 0.955011
+          },
+          "imaging_quality": {
+            "floor": 0.6866,
+            "margin": 0.037466,
+            "ruling": "pass",
+            "score": 0.724066
+          },
+          "motion_smoothness": {
+            "floor": 0.8937,
+            "margin": 0.051955,
+            "ruling": "pass",
+            "score": 0.945655
+          },
+          "temporal_flickering": {
+            "floor": 0.842,
+            "margin": 0.084436,
+            "ruling": "pass",
+            "score": 0.926436
+          }
+        }
+      }
+    },
+    "suite_reported_passed": {
+      "vbench": true,
+      "wbench": true
+    }
+  },
+  "revisions": {
+    "candidate_revision": "0e299fcc888c534970374f2b843bcfa3b9b2defb",
+    "deploy_sha256": "cefc4b75c4ec535da229e090c06107e9b8aaee87082e34884c1a30e5ec5a5a77",
+    "evaluators": {
+      "vbench": {
+        "lock_sha256": "3944139af9027ddbb45f73bcaa14718405b77e15436f301df18b35a5bc16775c",
+        "revision": "fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490"
+      },
+      "wbench": {
+        "lock_sha256": "3944139af9027ddbb45f73bcaa14718405b77e15436f301df18b35a5bc16775c",
+        "revision": "fdd7e74c400d7b5f8310e07dd94c129eaf6c6f61"
+      }
+    },
+    "manifest_sha256": "27ee18335943f1b7ded0a58812e3b23e848e7d4f6c1d3403cdf0883e08e742fd",
+    "model_assets_sha256": "18f352ed2b20b48ca8ccf5de3489d961571f3d180d2abe710828bb5c2613fa81",
+    "weight_revision": "59cccf49f2d2dd27418ae7a04b82b10868d455c2"
+  },
+  "schema_version": 1,
+  "verdict": {
+    "consistency_notes": [],
+    "overall_passed": true,
+    "precision_passed": true,
+    "quality_gates_passed": true
+  },
+  "workload": {
+    "candidate_starts": 1,
+    "cases": {
+      "blossom-42": {
+        "camera_pattern": "orbit",
+        "seed": 42
+      },
+      "boardwalk-42": {
+        "camera_pattern": "forward",
+        "seed": 42
+      },
+      "street-42": {
+        "camera_pattern": "hold",
+        "seed": 42
+      }
+    },
+    "frames_per_case": 477,
+    "kv_reuse": "off (full clean KV path)",
+    "kv_reuse_env": {
+      "AR_DIFFUSION_KV_SCRATCH_BLOCKS_PER_BRANCH": "0",
+      "VLLM_OMNI_AR_DIFFUSION_KV_GATHER": "0"
+    },
+    "latents": 3,
+    "measured_chunks": 40,
+    "mux_fps": 16,
+    "seed": 42,
+    "sessions_per_case": 1,
+    "steady_definition": "zero-based measured chunk index 6..38 inclusive (33 samples); the canonical linear p95 of those inter-arrivals reproduces the reported session metric",
+    "target_fps": 12.0,
+    "warmup_chunks_separate_session": 8
+  }
+}
