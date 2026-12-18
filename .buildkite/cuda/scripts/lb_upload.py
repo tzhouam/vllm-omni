@@ -7,7 +7,8 @@ Uploads exactly the normal CI image build step plus one H100_4 job: the standard
 nightly ``lingbot-cuda-nightly-performance-4gpu-fast`` step, with its pytest call
 replaced by ``lb_ab.py`` (six fresh subprocesses, all of them timed ``LB_POLICY``
 arms: baseline, guard, spread, spread, guard, baseline) and a 100 minute timeout.
-Each arm is itself bounded to 12 minutes by the harness, so six arms stay inside
+Each arm is itself bounded by the harness (25 minutes for the cold-cache first
+arm, 12 minutes for the other five: 85 minutes in total), so six arms stay inside
 that step timeout and a single hung arm cannot consume the job.
 
 The step retry is pinned to lost/stopped agents only, so a diagnostic assertion

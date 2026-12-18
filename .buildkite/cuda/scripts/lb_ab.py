@@ -60,10 +60,10 @@ The command matches the shipped nightly invocation except for the temporary
 config and the dropped ``--require-baseline`` (this job records, it does not
 gate).
 
-Each arm runs in its own process group under a 12 minute wall-clock bound (the
-first arm of the previous run paid ~499s of cold compile, the others ~250s, so a
-healthy arm stays well inside it); on expiry the group is SIGTERM/SIGKILLed and
-the arm is recorded as failed. A timeout also **stops the job**: a killed arm can
+Each arm runs in its own process group under a wall-clock bound: 25 minutes for
+the first arm, which pays the cold cache (build #23023 only reached "Warming up"
+714s into a 720s bound), and 12 minutes for the others (~250s when healthy); on
+expiry the group is SIGTERM/SIGKILLed and the arm is recorded as failed. A timeout also **stops the job**: a killed arm can
 leave descendants that would perturb whatever runs next, so the manifest is
 written partial and the remaining arms are skipped. Completed DFX sessions, the
 telemetry and the per-rank ``policy_*.jsonl`` probe records are validated
@@ -161,10 +161,13 @@ POLICY_WARMUP_SESSIONS = 1
 # single-core pin; one CPU would make it a pin again.
 MIN_SPREAD_MASK_CPUS = 2
 
-# Hard wall-clock bound per arm, sized from the previous run (~499s for the
-# cold-cache first arm, ~250s afterwards). A timeout ends the job rather than
+# Hard wall-clock bound per arm. Later arms take ~250s when healthy. The first
+# arm pays the cold cache: in build #23023 it only reached "Warming up" 714s
+# into a 720s bound, so it gets its own, longer bound. 25 + 5 * 12 = 85 minutes
+# stays inside the 100 minute step timeout. A timeout ends the job rather than
 # measuring into a wedged agent: see ``ABORT_ON_TIMEOUT``.
 ARM_TIMEOUT_S = 12 * 60
+FIRST_ARM_TIMEOUT_S = 25 * 60
 # A timed-out arm is killed by process group, but a surviving descendant (a
 # wedged rank holding a GPU) would silently distort every later arm. Stop the
 # job after the partial manifest is written rather than measure into that.
@@ -405,8 +408,13 @@ def _terminate_group(process: subprocess.Popen[bytes]) -> None:
     _log("arm process group did not exit after SIGKILL")
 
 
-def _run_bounded(command: list[str], env: dict[str, str]) -> tuple[int | None, bool, str | None]:
-    """Run one arm in its own process group under ``ARM_TIMEOUT_S``.
+def _arm_timeout_s(trace_index: int) -> int:
+    """The wall-clock bound for one arm: longer for the cold-cache first arm."""
+    return FIRST_ARM_TIMEOUT_S if trace_index == TIMED_ARMS[0][0] else ARM_TIMEOUT_S
+
+
+def _run_bounded(command: list[str], env: dict[str, str], timeout_s: int) -> tuple[int | None, bool, str | None]:
+    """Run one arm in its own process group under ``timeout_s`` seconds.
 
     Returns ``(returncode, timed_out, launch_error)``. On timeout the entire
     group is killed; the caller then stops the job, because a descendant that
@@ -419,9 +427,9 @@ def _run_bounded(command: list[str], env: dict[str, str]) -> tuple[int | None, b
     except OSError as exc:
         return None, False, f"{type(exc).__name__}: {exc}"
     try:
-        return process.wait(timeout=ARM_TIMEOUT_S), False, None
+        return process.wait(timeout=timeout_s), False, None
     except subprocess.TimeoutExpired:
-        _log(f"arm exceeded {ARM_TIMEOUT_S}s; terminating its process group")
+        _log(f"arm exceeded {timeout_s}s; terminating its process group")
         _terminate_group(process)
         return process.returncode, True, None
 
@@ -715,13 +723,14 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
     command = _pytest_command(config_path)
     env = _arm_env(trace_dir=trace_dir, cache_dir=cache_dir, policy=policy)
 
-    _log(f"arm {trace_index}/{len(ARMS)} policy={policy} trace={trace_dir} cache={cache_dir}")
+    timeout_s = _arm_timeout_s(trace_index)
+    _log(f"arm {trace_index}/{len(ARMS)} policy={policy} timeout={timeout_s}s trace={trace_dir} cache={cache_dir}")
     _log("command: " + " ".join(command))
     sampler = _Sampler(trace_dir)
     sampler.start()
     started = time.monotonic()
     try:
-        returncode, timed_out, launch_error = _run_bounded(command, env)
+        returncode, timed_out, launch_error = _run_bounded(command, env, timeout_s)
     finally:
         sampler.stop()
     duration = time.monotonic() - started
@@ -730,7 +739,7 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
 
     errors: list[str] = []
     if timed_out:
-        errors.append(f"pytest exceeded the {ARM_TIMEOUT_S}s arm bound and its process group was killed")
+        errors.append(f"pytest exceeded the {timeout_s}s arm bound and its process group was killed")
     if launch_error is not None:
         errors.append(f"pytest did not start ({launch_error})")
     elif returncode is None:
@@ -788,7 +797,7 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
         "trace_dir": str(trace_dir.relative_to(ROOT)),
         "pytest_returncode": returncode,
         "timed_out": timed_out,
-        "arm_timeout_s": ARM_TIMEOUT_S,
+        "arm_timeout_s": timeout_s,
         "duration_s": round(duration, 3),
         "results": [str(path.relative_to(ROOT)) for path in produced],
         "gpu_samples": sampler.gpu_records,
@@ -905,7 +914,8 @@ def main() -> int:
     overall = _build_overall(summaries, complete=len(summaries) == len(TIMED_ARMS) and not aborted, aborted=aborted)
     if aborted:
         overall["note"] = TIMING_NOTE + (
-            f" Partial: arm {summaries[-1]['arm']} hit the {ARM_TIMEOUT_S}s bound, so the job stopped there and the "
+            f" Partial: arm {summaries[-1]['arm']} hit the {summaries[-1]['arm_timeout_s']}s bound, so the job "
+            "stopped there and the "
             "remaining arms did not run."
         )
     _write_json(RESULTS_DIR / "lb_timing_manifest.json", overall)
