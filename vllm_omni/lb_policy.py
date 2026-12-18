@@ -16,11 +16,33 @@ lookup and a return:
 * ``OMNI_EXP_11842=1``
 * ``LB_TRACE_DIR`` names an absolute directory (one per measured arm)
 * ``LB_POLICY`` is one of ``baseline``, ``affinity``, ``gc``, ``both``,
-  ``profile``
+  ``profile``, ``guard``, ``spread``
 
 The eight timing arms (baseline, affinity, gc, both, both, gc, affinity,
 baseline) differ only in ``LB_POLICY``; the ninth ``profile`` arm runs after
 every performance measurement so its overhead cannot reach them.
+
+The second matched timing build runs six fresh-server arms (baseline, guard,
+spread, spread, guard, baseline) that again differ only in ``LB_POLICY``. Both
+new policies touch the launch thread's affinity only -- no GC change, no
+profiler -- with the same lifecycle as ``affinity``: nothing in the warmup
+session, applied at chunk 1 of every measured session, restored when it ends.
+The sysfs topology (online CPUs, SMT sibling groups, NUMA node of each core) is
+read once when the probe is built, never per wave; if any of it is missing the
+arm is skipped with ``affinity_skipped`` saying what was absent.
+
+* **guard** removes the first four physical cores of *every* sysfs NUMA node,
+  with their SMT siblings, from the mask the thread already has. The result is
+  a subset of the existing mask, so nothing is widened. Skipped if a node has
+  four or fewer physical cores or fewer than four physical cores would remain.
+* **spread** gives each rank its own wider mask it may migrate within. Per
+  node, the middle half of the physical cores (``cores[n//4 : n//4 + n//2]`` in
+  ascending order) is cut into four equal disjoint blocks; rank ``r`` takes
+  block ``r`` of every node, SMT siblings included, intersected with the mask
+  it already has. Every rank derives all four masks from the same topology, so
+  they are disjoint without coordination. Skipped if the rank is not 0..3, a
+  node has fewer than eight physical cores, or any rank would be left with
+  fewer than two allowed physical cores.
 
 A *session* here is one streaming request of the harness, and only those: the
 public hooks ignore every request id that is not of the entrypoint's
@@ -90,7 +112,16 @@ _ENV_NSYS = "LB_NSYS"
 _ENV_WARMUP_CHUNKS = "LB_POLICY_WARMUP_CHUNKS"
 _ENV_WARMUP_SESSIONS = "LB_POLICY_WARMUP_SESSIONS"
 
-_POLICIES = frozenset({"baseline", "affinity", "gc", "both", "profile"})
+_POLICIES = frozenset({"baseline", "affinity", "gc", "both", "profile", "guard", "spread"})
+# The two policies that reshape the launch thread's mask from NUMA topology.
+_MASK_POLICIES = frozenset({"guard", "spread"})
+# guard: physical cores dropped from the front of every NUMA node.
+_GUARD_CORES_PER_NODE = 4
+# spread: the job is USP4, so each node's middle half is cut into four blocks.
+_SPREAD_RANKS = 4
+# spread: a rank's mask must span at least this many physical cores to be wider
+# than the single-core pin of the ``affinity`` policy.
+_SPREAD_MIN_CORES = 2
 
 # Only the streaming entrypoint's own request ids are sessions for this probe;
 # ``serving_video_output_stream`` mints them as ``video_stream-<uuid4 hex>``.
@@ -155,6 +186,37 @@ def _numa_node(cpu: int) -> int | None:
     except OSError:
         pass
     return None
+
+
+def _node_cores() -> tuple[dict[int, list[list[int]]] | None, str | None]:
+    """``({node: [sibling group, ...]}, None)`` for every online CPU, or ``(None, why)``.
+
+    Each sibling group is one physical core as a sorted CPU list; a node's
+    groups are in ascending order of their lowest CPU. Nothing is assumed about
+    CPU numbering: nodes come from :func:`_numa_node`, groups from
+    :func:`_siblings`. Any CPU whose topology sysfs does not describe makes the
+    whole reading unusable, reported rather than guessed around.
+    """
+    text = _read("/sys/devices/system/cpu/online")
+    online = _parse_cpu_list(text) if text else set()
+    if not online:
+        return None, "missing topology: /sys/devices/system/cpu/online unreadable or empty"
+    nodes: dict[int, list[list[int]]] = {}
+    claimed: set[int] = set()
+    for cpu in sorted(online):
+        if cpu in claimed:
+            continue
+        # ``_siblings`` falls back to ``{cpu}`` when sysfs is silent, which
+        # would pass a hyperthread off as a physical core; tell them apart.
+        if _read(f"/sys/devices/system/cpu/cpu{cpu}/topology/thread_siblings_list") is None:
+            return None, f"missing topology: cpu{cpu} has no thread_siblings_list in sysfs"
+        siblings = _siblings(cpu) | {cpu}
+        node = _numa_node(cpu)
+        if node is None:
+            return None, f"missing topology: cpu{cpu} has no NUMA node in sysfs"
+        claimed |= siblings
+        nodes.setdefault(node, []).append(sorted(siblings))
+    return nodes, None
 
 
 def _current_cpu() -> int | None:
@@ -290,6 +352,16 @@ class _Policy:
         self._affinity_applied = False
         self._affinity_original: set[int] | None = None
         self._active = False
+
+        # guard / spread: sysfs topology, read once here -- during the warmup
+        # session at the latest -- so no measured chunk or wave pays for it.
+        self._node_cores: dict[int, list[list[int]]] | None = None
+        self._node_cores_error: str | None = None
+        if policy in _MASK_POLICIES:
+            try:
+                self._node_cores, self._node_cores_error = _node_cores()
+            except Exception as exc:  # noqa: BLE001 - report at activation, never raise
+                self._node_cores, self._node_cores_error = None, f"missing topology: {exc!r}"
 
         # gc pause tracing: the callback appends only, and only in memory.
         # Reentrant, because the callback runs inside the collector on whatever
@@ -463,16 +535,136 @@ class _Policy:
         fields["affinity_mask"] = _affinity_or_none()
         return fields
 
+    def _guard_mask(self, allowed: set[int], fields: dict[str, Any]) -> set[int] | None:
+        """``allowed`` minus the first four physical cores of every NUMA node."""
+        assert self._node_cores is not None
+        excluded: set[int] = set()
+        remaining = 0
+        for node, cores in sorted(self._node_cores.items()):
+            if len(cores) <= _GUARD_CORES_PER_NODE:
+                fields["affinity_skipped"] = (
+                    f"insufficient cores: node {node} has {len(cores)} physical cores, "
+                    f"guard needs more than {_GUARD_CORES_PER_NODE}"
+                )
+                return None
+            for core in cores[:_GUARD_CORES_PER_NODE]:
+                excluded.update(core)
+            remaining += sum(1 for core in cores[_GUARD_CORES_PER_NODE:] if allowed.intersection(core))
+        mask = allowed - excluded
+        fields["affinity_excluded"] = sorted(excluded)
+        fields["affinity_excluded_from_allowed"] = sorted(excluded & allowed)
+        fields["affinity_physical_cores"] = remaining
+        if remaining < _SPREAD_RANKS or not mask:
+            fields["affinity_skipped"] = (
+                f"insufficient cores: {remaining} allowed physical cores left after the guard, "
+                f"need at least {_SPREAD_RANKS}"
+            )
+            return None
+        return mask
+
+    def _spread_mask(self, allowed: set[int], fields: dict[str, Any]) -> set[int] | None:
+        """This rank's block of every node's middle half, within ``allowed``."""
+        assert self._node_cores is not None
+        slot = self._local_rank
+        fields["affinity_slot"] = slot
+        if not 0 <= slot < _SPREAD_RANKS:
+            fields["affinity_skipped"] = f"rank {slot} has no spread block (ranks 0..{_SPREAD_RANKS - 1} only)"
+            return None
+        blocks: list[list[list[int]]] = [[] for _ in range(_SPREAD_RANKS)]
+        for node, cores in sorted(self._node_cores.items()):
+            middle = cores[len(cores) // 4 : len(cores) // 4 + len(cores) // 2]
+            width = len(middle) // _SPREAD_RANKS
+            if width < 1:
+                fields["affinity_skipped"] = (
+                    f"insufficient cores: node {node} has {len(cores)} physical cores, its middle half "
+                    f"({len(middle)}) cannot be cut into {_SPREAD_RANKS} blocks"
+                )
+                return None
+            for rank in range(_SPREAD_RANKS):
+                blocks[rank].extend(middle[rank * width : (rank + 1) * width])
+        # Every rank checks all four masks, so the arm is skipped by all ranks
+        # or by none and no rank runs spread next to an unrestricted one.
+        usable = [sum(1 for core in block if allowed.intersection(core)) for block in blocks]
+        fields["affinity_physical_cores"] = usable[slot]
+        fields["affinity_block"] = sorted(cpu for core in blocks[slot] for cpu in core)
+        for rank, count in enumerate(usable):
+            if count < _SPREAD_MIN_CORES:
+                fields["affinity_skipped"] = (
+                    f"insufficient cores: rank {rank} would get {count} allowed physical cores, "
+                    f"need at least {_SPREAD_MIN_CORES}"
+                )
+                return None
+        return allowed.intersection(fields["affinity_block"])
+
+    def _mask_thread(self) -> dict[str, Any]:
+        """Apply the ``guard`` or ``spread`` mask to this thread only.
+
+        The mask is always a subset of what ``sched_getaffinity`` reports for
+        this thread right now, so an existing cpuset is respected and nothing
+        is widened. The mask the kernel ended up with is read back; if it is
+        unreadable or not within the original, the original is put back and the
+        arm is recorded as skipped. Only ``sched_setaffinity(0, ...)`` is
+        called -- this thread, no privilege.
+        """
+        fields: dict[str, Any] = {"affinity_pool": self.policy}
+        if self._node_cores is None:
+            fields["affinity_skipped"] = self._node_cores_error or "missing topology"
+            return fields
+        try:
+            allowed = set(os.sched_getaffinity(0))
+        except OSError as exc:
+            fields["affinity_skipped"] = f"sched_getaffinity: {exc}"
+            return fields
+        fields["affinity_original"] = sorted(allowed)
+        fields["affinity_nodes"] = {str(node): len(cores) for node, cores in sorted(self._node_cores.items())}
+        if self.policy == "guard":
+            mask = self._guard_mask(allowed, fields)
+        else:
+            mask = self._spread_mask(allowed, fields)
+        if mask is None:
+            return fields
+        if not mask or not mask < allowed:
+            fields["affinity_skipped"] = "computed mask must be a nonempty proper subset of allowed CPUs"
+            return fields
+        fields["affinity_target"] = sorted(mask)
+        try:
+            os.sched_setaffinity(0, mask)
+        except OSError as exc:
+            fields["affinity_skipped"] = f"sched_setaffinity: {exc}"
+            return fields
+        actual = _affinity_or_none()
+        fields["affinity_mask"] = actual
+        if actual is None or set(actual) != mask:
+            fields["affinity_skipped"] = "mask read back after sched_setaffinity differs from target"
+            try:
+                os.sched_setaffinity(0, allowed)
+            except OSError as exc:
+                fields["affinity_skipped"] += f"; restore failed: {exc}"
+            fields["affinity_mask"] = _affinity_or_none()
+            return fields
+        self._affinity_original = allowed
+        self._affinity_applied = True
+        return fields
+
     def _unbind_thread(self) -> dict[str, Any]:
         if not self._affinity_applied or self._affinity_original is None:
             return {}
+        fields: dict[str, Any] = {}
         try:
             os.sched_setaffinity(0, self._affinity_original)
             restored = True
-        except OSError:
+        except OSError as exc:
             restored = False
+            fields["affinity_restore_error"] = f"sched_setaffinity: {exc}"
+        # True only when the kernel reports exactly the mask that was replaced.
+        actual = _affinity_or_none()
+        if restored and (actual is None or set(actual) != self._affinity_original):
+            restored = False
+            fields["affinity_restore_error"] = "mask read back after restore differs from original"
         self._affinity_applied = False
-        return {"affinity_restored": restored}
+        fields["affinity_restored"] = restored
+        fields["affinity_mask"] = actual
+        return fields
 
     # ── activation ────────────────────────────────────────────────────────
 
@@ -487,6 +679,8 @@ class _Policy:
         fields: dict[str, Any] = {"event": "policy_activate", "session": self._session, "chunk": self._chunk}
         if self._wants("affinity"):
             fields.update(self._bind_thread())
+        elif self.policy in _MASK_POLICIES:
+            fields.update(self._mask_thread())
         if self._wants("gc"):
             self._gc_was_enabled = gc.isenabled()
             if self._gc_was_enabled:

@@ -1,20 +1,44 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-"""Temporary LingBot USP4 CPU-affinity / GC diagnostic harness (branch-only, not for main).
+"""Temporary LingBot USP4 CPU-affinity-mask diagnostic harness (branch-only, not for main).
 
-Runs nine fresh ``pytest`` subprocesses of the standard nightly
+Runs six fresh ``pytest`` subprocesses of the standard nightly
 ``lingbot-cuda-nightly-performance-4gpu-fast`` benchmark on one 4x H100 agent.
 The benchmark itself is the shipped one in every arm: the shipped session warmup
 (8 chunks), one warmup session and three measured 40-chunk sessions, unchanged
 quality settings. Only ``LB_POLICY`` differs between arms.
 
-Eight timed arms run in an ABBA/BAAB order (baseline, affinity, gc, both, both,
-gc, affinity, baseline) so drift across the job cannot be mistaken for a policy
-effect. A ninth arm runs **after** all timing arms with ``LB_POLICY=profile``;
-its numbers are tracing-perturbed and are never a baseline or a timing point. It
-is validated the same way as the timing arms, so a threshold miss there is a
-tracing artifact, not a regression; it runs last and cannot affect the timing.
+The previous run (#23013) measured a single-core pin and automatic GC. This one
+drops both of those questions and asks only whether a *wider, placed* mask moves
+the steady-state P95: with CPU utilisation observed at ~80% and exactly one
+endpoint sample per chunk and rank, and one launch thread per rank, the 27/29
+versus 8/367 split points at where the launch thread is allowed to run rather
+than at collector pauses. The target is a lower P95 with no mean/RTF penalty.
+
+The three policies, all applied to the launch thread only and all derived from
+the mask the process is already allowed to run on (never wider, never
+privileged, never a hardcoded CPU id):
+
+* ``baseline`` -- nothing applied; the shipped behaviour.
+* ``guard`` -- the first four physical cores of each actual sysfs NUMA node,
+  and their SMT siblings, are removed from the allowed mask. Every rank gets the
+  same mask: it is a property of the topology, not of the rank. The idea is to
+  keep the launch thread off the cores the kernel and the driver's own work
+  prefer, while leaving it free to migrate everywhere else.
+* ``spread`` -- a deterministic, per-rank, disjoint and *wider* mask: the middle
+  half of each node's physical cores is cut into four disjoint blocks and a rank
+  takes the union of its own block across every node. Migration inside that
+  block is allowed on purpose; this is not a pin.
+
+Both mask policies skip with a recorded reason when sysfs topology is missing or
+the allowed mask holds too few cores; they never widen the mask and never share
+one rank's ``spread`` block with another rank.
+
+Six timed arms run in an ABBA/BAAB order (baseline, guard, spread, spread,
+guard, baseline) so drift across the job cannot be mistaken for a policy effect.
+There is no profiler arm and no GC arm in this run, and no inference setting is
+touched.
 
 Per arm:
   * a generated temporary DFX config under ``tests/dfx/perf/tests`` whose case
@@ -34,24 +58,18 @@ Per arm:
 
 The command matches the shipped nightly invocation except for the temporary
 config and the dropped ``--require-baseline`` (this job records, it does not
-gate). The profile arm additionally wraps that same command in ``nsys profile``
-when a probed ``nsys`` supports the required options, and otherwise sets nothing
-extra so the worker can fall back to its own rank-0 PyTorch profiler. The profile
-arm must leave a non-empty capture (``.nsys-rep``/``.qdrep`` or PyTorch profiler
-JSON); a missing or zero-byte artifact is recorded as an explicit arm failure.
+gate).
 
 Each arm runs in its own process group under a 12 minute wall-clock bound (the
 first arm of the previous run paid ~499s of cold compile, the others ~250s, so a
 healthy arm stays well inside it); on expiry the group is SIGTERM/SIGKILLed and
-the arm is recorded as failed. A timeout also **stops the job**: nine arms at
-this bound exceed the step's 100 minute timeout, and a killed arm can leave
-descendants that would perturb whatever runs next, so the manifest is written
-partial and the remaining arms are skipped. The timing manifest is written to
-``lb_timing_manifest.json`` (and ``lb_diag_summary.json``) *before* the profile
-arm starts, so losing the profile arm cannot lose the timing data. Completed DFX
-sessions, the telemetry and the per-rank ``policy_*.jsonl`` probe records are
-validated afterwards; any other failing arm does not stop the remaining arms,
-and all output is kept.
+the arm is recorded as failed. A timeout also **stops the job**: a killed arm can
+leave descendants that would perturb whatever runs next, so the manifest is
+written partial and the remaining arms are skipped. Completed DFX sessions, the
+telemetry and the per-rank ``policy_*.jsonl`` probe records are validated
+afterwards; any other failing arm does not stop the remaining arms, and all
+output is kept. The manifest is written to ``lb_diag_summary.json`` (and
+``lb_timing_manifest.json``).
 """
 
 from __future__ import annotations
@@ -79,20 +97,19 @@ USP4_TEST_NAME = "test_lingbot_world_realtime_cuda_usp4_fast_clean_kv"
 PYTEST_SELECT = "usp4_fast_clean_kv"
 PYTEST_MARKS = "full_model and diffusion and cuda and H100 and cards_4"
 
-# (trace index, LB_POLICY, recipe/name suffix). Timing arms first in ABBA/BAAB
-# order; the profile arm is last and is not a timing point.
+# (trace index, LB_POLICY, recipe/name suffix), in ABBA/BAAB order. Every arm is
+# a timing arm; this run has no profiler arm.
 TIMED_ARMS: tuple[tuple[int, str, str], ...] = (
-    (1, "baseline", "diag_cpu_base_run1"),
-    (2, "affinity", "diag_cpu_aff_run2"),
-    (3, "gc", "diag_cpu_gc_run3"),
-    (4, "both", "diag_cpu_both_run4"),
-    (5, "both", "diag_cpu_both_run5"),
-    (6, "gc", "diag_cpu_gc_run6"),
-    (7, "affinity", "diag_cpu_aff_run7"),
-    (8, "baseline", "diag_cpu_base_run8"),
+    (1, "baseline", "diag_mask_base_run1"),
+    (2, "guard", "diag_mask_guard_run2"),
+    (3, "spread", "diag_mask_spread_run3"),
+    (4, "spread", "diag_mask_spread_run4"),
+    (5, "guard", "diag_mask_guard_run5"),
+    (6, "baseline", "diag_mask_base_run6"),
 )
-PROFILE_ARM: tuple[int, str, str] = (9, "profile", "diag_cpu_profile_run9")
-ARMS: tuple[tuple[int, str, str], ...] = (*TIMED_ARMS, PROFILE_ARM)
+ARMS: tuple[tuple[int, str, str], ...] = TIMED_ARMS
+# The policies that narrow the launch thread's mask; ``baseline`` applies none.
+MASK_POLICIES = ("guard", "spread")
 
 EXPECTED_NUM_PROMPTS = 3
 EXPECTED_NUM_WARMUPS = 1
@@ -140,11 +157,13 @@ EXPECTED_MEASURED_CHUNKS = EXPECTED_SHIPPED_PARAMS["realtime_video_num_chunks"]
 # Mirrors ``lb_policy._DEFAULT_WARMUP_SESSIONS``; session 1 of an arm is the
 # harness' warmup stream, so measured session ordinals are 2..4.
 POLICY_WARMUP_SESSIONS = 1
+# ``spread`` must hand the launch thread a *wider* mask than the previous run's
+# single-core pin; one CPU would make it a pin again.
+MIN_SPREAD_MASK_CPUS = 2
 
 # Hard wall-clock bound per arm, sized from the previous run (~499s for the
-# cold-cache first arm, ~250s afterwards). Nine arms at this bound would exceed
-# the step's 100 minute timeout, so a timeout ends the job instead: see
-# ``ABORT_ON_TIMEOUT``.
+# cold-cache first arm, ~250s afterwards). A timeout ends the job rather than
+# measuring into a wedged agent: see ``ABORT_ON_TIMEOUT``.
 ARM_TIMEOUT_S = 12 * 60
 # A timed-out arm is killed by process group, but a surviving descendant (a
 # wedged rank holding a GPU) would silently distort every later arm. Stop the
@@ -189,7 +208,7 @@ def _patch_metadata(metadata: list[Any], *, suffix: str, policy: str) -> list[st
     if not seen_recipe:
         raise SystemExit("lb_ab: USP4 metadata is missing 'recipe'")
     patched.append(f"lb_policy={policy}")
-    patched.append(f"diagnostic_role={'profile' if policy == 'profile' else 'timing'}")
+    patched.append("diagnostic_role=timing")
     return patched
 
 
@@ -330,17 +349,15 @@ class _Sampler(threading.Thread):
 # --- one arm ---
 
 
-def _arm_env(*, trace_dir: Path, cache_dir: Path, policy: str, nsys: bool) -> dict[str, str]:
+def _arm_env(*, trace_dir: Path, cache_dir: Path, policy: str) -> dict[str, str]:
     env = dict(os.environ)
+    # No profiler arm in this run: drop an inherited LB_NSYS so no arm can open a
+    # capture, and keep the probe's window knobs at their defaults.
     for key in ("LB_NSYS", "LB_POLICY_WARMUP_CHUNKS", "LB_POLICY_WARMUP_SESSIONS"):
         env.pop(key, None)
     env["OMNI_EXP_11842"] = "1"
     env["LB_POLICY"] = policy
     env["LB_TRACE_DIR"] = str(trace_dir)
-    if nsys:
-        # Tells the worker an external nsys session owns the capture range; without
-        # it the profile arm falls back to the rank-0 PyTorch profiler.
-        env["LB_NSYS"] = "1"
     env["BENCHMARK_DIR"] = str(RESULTS_DIR.relative_to(ROOT))
     # Matched (cold) compile-cache state per subprocess. Unique and empty; no
     # shared cache is removed. Model/HF caches stay shared and warm.
@@ -368,62 +385,6 @@ def _pytest_command(config_path: Path) -> list[str]:
         "--run-level",
         "full_model",
     ]
-
-
-# --- profile arm: optional, unprivileged nsys wrapper ---
-
-
-def _nsys_capabilities() -> dict[str, Any]:
-    """Probe ``nsys`` without running it on the workload. No privilege is required."""
-    binary = shutil.which("nsys")
-    report: dict[str, Any] = {"binary": binary, "usable": False}
-    if binary is None:
-        report["reason"] = "nsys not found on PATH"
-        return report
-    try:
-        version = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=30, check=False)
-        usage = subprocess.run([binary, "profile", "--help"], capture_output=True, text=True, timeout=30, check=False)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        report["reason"] = f"{type(exc).__name__}: {exc}"
-        return report
-    if version.returncode != 0:
-        report["reason"] = (version.stderr or "nsys --version failed").strip()[:300]
-        return report
-    report["version"] = (version.stdout or "").strip().splitlines()[:1]
-    help_text = f"{usage.stdout}\n{usage.stderr}"
-    if usage.returncode != 0 and not help_text.strip():
-        report["reason"] = "nsys profile --help produced no output"
-        return report
-    required = ("--trace", "--sample", "--cpuctxsw", "--capture-range", "--capture-range-end", "--output")
-    missing = [option for option in required if option not in help_text]
-    if missing:
-        report["reason"] = f"nsys profile does not document {missing}"
-        report["missing_options"] = missing
-        return report
-    report["usable"] = True
-    report["nccl_trace"] = "nccl" in help_text
-    report["force_overwrite"] = "--force-overwrite" in help_text
-    return report
-
-
-def _nsys_wrapper(trace_dir: Path, capabilities: dict[str, Any]) -> list[str]:
-    """Light, range-limited nsys command prefix; whole-process sampling stays off."""
-    traces = "cuda,nvtx,osrt"
-    if capabilities.get("nccl_trace"):
-        traces += ",nccl"
-    wrapper = [
-        str(capabilities["binary"]),
-        "profile",
-        f"--trace={traces}",
-        "--sample=none",
-        "--cpuctxsw=none",
-        "--capture-range=cudaProfilerApi",
-        "--capture-range-end=stop",
-    ]
-    if capabilities.get("force_overwrite"):
-        wrapper.append("--force-overwrite=true")
-    wrapper += ["--output", str((trace_dir / "profile").resolve())]
-    return wrapper
 
 
 # --- bounded arm subprocess ---
@@ -561,24 +522,39 @@ def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], str | None]:
     return rows, None
 
 
-def _validate_policy_traces(trace_dir: Path, *, policy: str) -> list[str]:
-    """Lightweight check that each rank's probe did what the arm asked for.
+def _mask_of(value: Any) -> tuple[int, ...] | None:
+    """A recorded CPU mask as a sorted tuple, or ``None`` when it is not one."""
+    if not isinstance(value, list) or not value:
+        return None
+    if not all(isinstance(cpu, int) and not isinstance(cpu, bool) for cpu in value):
+        return None
+    return tuple(sorted(value))
+
+
+def _validate_policy_traces(trace_dir: Path, *, policy: str) -> tuple[list[str], dict[str, list[int]]]:
+    """Check that each rank's probe did what the arm asked for.
 
     Reads only ``policy_*.jsonl`` (written by ``vllm_omni.lb_policy``) and
-    checks, per rank: the measured sessions and their chunk counts, that
-    automatic GC was disabled exactly where the arm requested it and restored
-    afterwards, that a requested pin landed on a distinct physical core per rank
-    and was observed in the chunk records and then restored, and -- for the
-    profile arm -- that rank 0's window actually started, stopped and completed.
-    Problems are returned as arm errors; nothing here changes control flow.
+    checks, per rank: the measured sessions and their chunk counts; that the
+    first (warmup) session ran unrestricted; that automatic GC was left alone in
+    every arm; and, for ``guard``/``spread``, that the mask the kernel actually
+    ended up with (``affinity_mask``, read back after the call) is inside the
+    original allowed mask, excludes something, is identical across the arm's
+    measured sessions, holds every CPU the launch thread was then observed on,
+    and was restored on deactivation. Across ranks it checks that ``guard``
+    gives every rank the same mask and that ``spread`` gives the ranks pairwise
+    disjoint ones.
+
+    Returns ``(errors, masks)``; ``masks`` maps rank to the mask that rank
+    actually ran under, so the caller can compare the two arms of one policy.
     """
     errors: list[str] = []
+    masks: dict[str, list[int]] = {}
     paths = sorted(trace_dir.glob("policy_*.jsonl"))
     if not paths:
-        return [f"{trace_dir.name}: no policy_*.jsonl probe records"]
+        return [f"{trace_dir.name}: no policy_*.jsonl probe records"], masks
 
-    wants_gc = policy in ("gc", "both")
-    wants_affinity = policy in ("affinity", "both")
+    wants_mask = policy in MASK_POLICIES
     per_rank: dict[Any, list[dict[str, Any]]] = {}
     for path in paths:
         rows, error = _read_jsonl(path)
@@ -592,28 +568,43 @@ def _validate_policy_traces(trace_dir: Path, *, policy: str) -> list[str]:
     if len(per_rank) != EXPECTED_RANKS:
         errors.append(f"policy_*.jsonl: ranks {sorted(map(str, per_rank))} do not cover exactly {EXPECTED_RANKS}")
 
-    cores: dict[Any, int] = {}
+    rank_masks: dict[Any, tuple[int, ...]] = {}
     for rank, rows in sorted(per_rank.items(), key=lambda item: str(item[0])):
         label = f"policy rank {rank}"
         chunks: dict[Any, set[Any]] = {}
         active_cpus: set[Any] = set()
-        active_masks: set[tuple[Any, ...]] = set()
+        active_masks: set[tuple[int, ...]] = set()
         gc_enabled_in_measured: set[Any] = set()
+        warmup_active = False
         activates = [row for row in rows if row.get("event") == "policy_activate"]
         deactivates = [row for row in rows if row.get("event") == "policy_deactivate"]
         for row in rows:
             if row.get("event") != "chunk":
                 continue
             ordinal = row.get("session_ordinal")
-            if not isinstance(ordinal, int) or ordinal <= POLICY_WARMUP_SESSIONS:
+            if not isinstance(ordinal, int):
+                continue
+            if ordinal <= POLICY_WARMUP_SESSIONS:
+                # The first session must build and first touch the worker pools
+                # with the untouched mask; a policy applied there would mix the
+                # arm's change into the session that is supposed to absorb it.
+                warmup_active = warmup_active or row.get("policy_active") is True
                 continue
             chunks.setdefault(ordinal, set()).add(row.get("chunk"))
             gc_enabled_in_measured.add(row.get("gc_enabled"))
             if row.get("policy_active") is True:
-                active_cpus.add(row.get("cpu"))
-                mask = row.get("thread_affinity")
-                active_masks.add(tuple(mask) if isinstance(mask, list) else (mask,))
+                # ``cpu``/``thread_affinity`` are best-effort /proc reads; a
+                # missing one is not evidence of a wrong mask, so only values
+                # the probe actually read are compared.
+                cpu = row.get("cpu")
+                if isinstance(cpu, int) and not isinstance(cpu, bool):
+                    active_cpus.add(cpu)
+                observed = _mask_of(row.get("thread_affinity"))
+                if observed is not None:
+                    active_masks.add(observed)
 
+        if warmup_active:
+            errors.append(f"{label}: the policy was already active during the warmup session")
         if len(chunks) != EXPECTED_MEASURED_SESSIONS:
             errors.append(
                 f"{label}: {len(chunks)} measured session(s) {sorted(map(str, chunks))}, "
@@ -627,76 +618,93 @@ def _validate_policy_traces(trace_dir: Path, *, policy: str) -> list[str]:
         if short:
             errors.append(f"{label}: measured sessions {short} did not record {EXPECTED_MEASURED_CHUNKS} chunks each")
 
-        # GC: disabled exactly where requested, and put back afterwards.
-        if wants_gc:
-            if len(activates) != EXPECTED_MEASURED_SESSIONS:
-                errors.append(
-                    f"{label}: {len(activates)} policy_activate record(s), expected {EXPECTED_MEASURED_SESSIONS}"
-                )
-            if any(row.get("gc_enabled") is not False for row in activates):
-                errors.append(f"{label}: automatic GC was not disabled on activation")
-            if gc_enabled_in_measured - {False}:
-                observed = sorted(map(str, gc_enabled_in_measured))
-                errors.append(f"{label}: gc_enabled={observed} in measured chunks, expected disabled")
-            # Restored means *the state found*, which the deactivate record
-            # carries as ``gc_reenabled``; it is normally True.
-            unrestored = [
-                row
-                for row in deactivates
-                if "gc_reenabled" not in row or bool(row.get("gc_reenabled")) is not (row.get("gc_enabled") is True)
-            ]
-            if not deactivates or unrestored:
-                errors.append(f"{label}: automatic GC was not restored to the state found on activation")
-        elif gc_enabled_in_measured - {True}:
+        # No arm of this run touches automatic GC.
+        if any(row.get("gc_enabled") is not True for row in activates):
+            errors.append(f"{label}: automatic GC was not left enabled on activation")
+        if gc_enabled_in_measured - {True}:
+            observed = sorted(map(str, gc_enabled_in_measured))
+            errors.append(f"{label}: gc_enabled={observed} in measured chunks, expected untouched (enabled)")
+
+        if not wants_mask:
+            applied = [row for row in activates if row.get("affinity_mask") or row.get("affinity_core") is not None]
+            if applied:
+                errors.append(f"{label}: an affinity mask was applied although {policy!r} requests none")
+            if any(row.get("affinity_restored") is not None for row in deactivates):
+                errors.append(f"{label}: a mask restoration was reported although {policy!r} applied none")
+            if len(active_masks) > 1:
+                seen = sorted(map(str, active_masks))
+                errors.append(f"{label}: observed affinity masks {seen} changed although {policy!r} applies none")
+            continue
+
+        skipped = [row.get("affinity_skipped") for row in activates if row.get("affinity_skipped")]
+        if skipped:
+            # A skip is a clear, recorded error, not a silent fall back to the
+            # unrestricted mask: the arm then measures baseline under a
+            # policy label.
+            errors.append(f"{label}: mask skipped ({skipped[0]!r})")
+        if len(activates) != EXPECTED_MEASURED_SESSIONS:
+            errors.append(f"{label}: {len(activates)} policy_activate record(s), expected {EXPECTED_MEASURED_SESSIONS}")
+
+        applied_masks = {_mask_of(row.get("affinity_mask")) for row in activates}
+        originals = {_mask_of(row.get("affinity_original")) for row in activates}
+        if None in applied_masks or not applied_masks:
+            errors.append(f"{label}: policy_activate did not record the actual affinity_mask")
+        elif len(applied_masks) != 1:
             errors.append(
-                f"{label}: gc_enabled={sorted(map(str, gc_enabled_in_measured))} in measured chunks, "
-                "expected untouched (enabled)"
+                f"{label}: affinity_mask differs between measured sessions: {sorted(map(str, applied_masks))}"
             )
+        elif None in originals or len(originals) != 1:
+            errors.append(
+                f"{label}: policy_activate did not record one affinity_original: {sorted(map(str, originals))}"
+            )
+        else:
+            # Both are the single recorded non-None mask, checked just above.
+            mask = applied_masks.pop() or ()
+            original = originals.pop() or ()
+            rank_masks[rank] = mask
+            masks[str(rank)] = list(mask)
+            widened = sorted(set(mask) - set(original))
+            if widened:
+                errors.append(f"{label}: affinity_mask adds CPUs {widened} outside affinity_original")
+            elif not set(original) - set(mask):
+                errors.append(f"{label}: affinity_mask equals affinity_original; nothing was excluded")
+            if policy == "spread" and len(mask) < MIN_SPREAD_MASK_CPUS:
+                errors.append(
+                    f"{label}: spread mask {list(mask)} holds {len(mask)} CPU(s), "
+                    f"expected at least {MIN_SPREAD_MASK_CPUS} (a block, not a pin)"
+                )
+            outside = sorted(str(cpu) for cpu in active_cpus if cpu not in set(mask))
+            if outside:
+                errors.append(f"{label}: ran on CPUs {outside} outside its mask {list(mask)}")
+            if not active_masks:
+                errors.append(f"{label}: no affinity was observed in the measured chunks")
+            elif active_masks - {mask}:
+                seen = sorted(map(str, active_masks))
+                errors.append(f"{label}: observed affinity mask {seen}, expected {list(mask)}")
+        if not deactivates or any(row.get("affinity_restored") is not True for row in deactivates):
+            errors.append(f"{label}: thread affinity was not restored on deactivation")
 
-        # Affinity: one distinct physical core, observed, then restored.
-        if wants_affinity:
-            skipped = [row.get("affinity_skipped") for row in activates if row.get("affinity_skipped")]
-            if skipped:
-                errors.append(f"{label}: pin skipped ({skipped[0]!r})")
-            chosen = {row.get("affinity_core") for row in activates if isinstance(row.get("affinity_core"), int)}
-            if len(chosen) != 1:
-                errors.append(f"{label}: pinned cores {sorted(map(str, chosen))}, expected exactly one")
-            else:
-                core = chosen.pop()
-                cores[rank] = core
-                if active_cpus - {core}:
-                    errors.append(f"{label}: ran on CPUs {sorted(map(str, active_cpus))} while pinned to core {core}")
-                if active_masks - {(core,)}:
-                    seen = sorted(map(str, active_masks))
-                    errors.append(f"{label}: observed affinity mask {seen}, expected [{core}]")
-            if not deactivates or any(row.get("affinity_restored") is not True for row in deactivates):
-                errors.append(f"{label}: thread affinity was not restored on deactivation")
-        elif any(isinstance(row.get("affinity_core"), int) for row in activates):
-            errors.append(f"{label}: a core was pinned although {policy!r} did not request affinity")
-
-        if policy == "profile" and str(rank) == "0":
-            events = {row.get("event") for row in rows}
-            started = events & {"cuda_profiler_start", "torch_profiler_start"}
-            stopped = events & {"cuda_profiler_stop", "torch_profiler_export"}
-            if not started:
-                errors.append(f"{label}: profile window never started")
-            if not stopped:
-                errors.append(f"{label}: profile window never stopped/exported")
-            if "profile_complete" not in events:
-                errors.append(f"{label}: no profile_complete record")
-            for row in rows:
-                if row.get("event") == "profile_error":
-                    errors.append(f"{label}: profile_error at {row.get('where')!r}: {str(row.get('error'))[:200]}")
-
-    if wants_affinity and len(cores) == EXPECTED_RANKS and len(set(cores.values())) != EXPECTED_RANKS:
-        shared = {str(rank): core for rank, core in sorted(cores.items(), key=lambda item: str(item[0]))}
-        errors.append(f"policy_*.jsonl: ranks do not hold distinct physical cores: {shared}")
+    if wants_mask and len(rank_masks) == EXPECTED_RANKS:
+        shown = {str(rank): list(mask) for rank, mask in sorted(rank_masks.items(), key=lambda item: str(item[0]))}
+        if policy == "guard":
+            # guard depends on the topology only, so every rank must agree.
+            if len(set(rank_masks.values())) != 1:
+                errors.append(f"policy_*.jsonl: guard masks differ between ranks: {shown}")
+        else:
+            items = sorted(rank_masks.items(), key=lambda item: str(item[0]))
+            overlaps = {
+                f"{left_rank}&{right_rank}": sorted(set(left) & set(right))
+                for index, (left_rank, left) in enumerate(items)
+                for right_rank, right in items[index + 1 :]
+                if set(left) & set(right)
+            }
+            if overlaps:
+                errors.append(f"policy_*.jsonl: spread masks are not disjoint across ranks: {overlaps}")
     _log(f"validated policy records in {trace_dir.name} (policy={policy}): {'ok' if not errors else 'problems found'}")
-    return errors
+    return errors, masks
 
 
 def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
-    is_profile = policy == "profile"
     trace_dir = (RESULTS_DIR / f"trace_{trace_index:02d}").resolve()
     trace_dir.mkdir(parents=True, exist_ok=True)
     CACHE_ROOT.mkdir(parents=True, exist_ok=True)
@@ -705,21 +713,7 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
     config_path, diagnostic_name = _write_arm_config(suffix=suffix, policy=policy)
     before = set(RESULTS_DIR.glob("*.json")) if RESULTS_DIR.is_dir() else set()
     command = _pytest_command(config_path)
-    capabilities: dict[str, Any] = {}
-    if is_profile:
-        capabilities = _nsys_capabilities()
-        if capabilities["usable"]:
-            command = _nsys_wrapper(trace_dir, capabilities) + command
-            _log(f"profile arm: nsys usable (nccl trace={capabilities.get('nccl_trace')})")
-        else:
-            _log(f"profile arm: nsys unusable ({capabilities.get('reason')}); worker PyTorch profiler fallback")
-        (trace_dir / "nsys_probe.json").write_text(json.dumps(capabilities, indent=2) + "\n", encoding="utf-8")
-    env = _arm_env(
-        trace_dir=trace_dir,
-        cache_dir=cache_dir,
-        policy=policy,
-        nsys=bool(capabilities.get("usable")),
-    )
+    env = _arm_env(trace_dir=trace_dir, cache_dir=cache_dir, policy=policy)
 
     _log(f"arm {trace_index}/{len(ARMS)} policy={policy} trace={trace_dir} cache={cache_dir}")
     _log("command: " + " ".join(command))
@@ -750,29 +744,6 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
     for path in produced:
         errors.extend(_validate_result(path, policy=policy, diagnostic_name=diagnostic_name))
     errors.extend(_validate_traces(sampler))
-    profile_artifacts: list[dict[str, Any]] = []
-    if is_profile:
-        empty: list[str] = []
-        for pattern in ("*.nsys-rep", "*.qdrep", "*.json.gz", "torch_profile*.json"):
-            for path in sorted(trace_dir.glob(pattern)):
-                try:
-                    size = path.stat().st_size
-                except OSError as exc:
-                    errors.append(f"{path.name}: unstatable profile artifact ({exc})")
-                    continue
-                profile_artifacts.append({"path": str(path.relative_to(ROOT)), "bytes": size})
-                if size == 0:
-                    empty.append(path.name)
-        nonempty = [entry for entry in profile_artifacts if entry["bytes"] > 0]
-        if empty:
-            errors.append(f"profile arm produced empty profile artifact(s): {empty}")
-        if not nonempty:
-            # An absent or zero-byte capture is a recorded failure of the profile
-            # arm, never a silent pass: the arm's conclusions need the trace.
-            errors.append(
-                "profile arm produced no non-empty nsys-rep/qdrep or PyTorch profiler artifact "
-                f"(nsys usable={bool(capabilities.get('usable'))}, reason={capabilities.get('reason')!r})"
-            )
     ranks = set()
     for path in trace_dir.glob("lb_worker_*.jsonl"):
         try:
@@ -792,19 +763,21 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
     ranks.discard(None)
     if len(ranks) != EXPECTED_RANKS or not list(trace_dir.glob("lb_server_*.jsonl")):
         errors.append(f"incomplete stage traces, CUDA ranks={sorted(map(str, ranks))}")
+    masks: dict[str, list[int]] = {}
     if timed_out:
         # The killed arm's sessions are truncated by construction; the timeout
         # error above already says so, and the job stops after this arm.
         _log(f"arm {trace_index}: skipping policy record validation (arm timed out)")
     else:
-        errors.extend(_validate_policy_traces(trace_dir, policy=policy))
+        policy_errors, masks = _validate_policy_traces(trace_dir, policy=policy)
+        errors.extend(policy_errors)
 
     summary = {
         **_now(),
         "arm": trace_index,
         "policy": policy,
-        "role": "profile" if is_profile else "timing",
-        "is_timing_point": not is_profile,
+        "role": "timing",
+        "is_timing_point": True,
         "usable_as_baseline": False,
         "warmup_num_chunks": EXPECTED_SHIPPED_PARAMS["realtime_video_warmup_num_chunks"],
         "measured_chunks": EXPECTED_SHIPPED_PARAMS["realtime_video_num_chunks"],
@@ -820,13 +793,10 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
         "results": [str(path.relative_to(ROOT)) for path in produced],
         "gpu_samples": sampler.gpu_records,
         "cpu_samples": sampler.cpu_records,
+        "affinity_masks": masks,
         "errors": errors,
         "ok": not errors,
     }
-    if is_profile:
-        summary["nsys"] = capabilities
-        summary["profile_artifacts"] = profile_artifacts
-        summary["note"] = "tracing-perturbed; not a timing point and never a baseline"
     (trace_dir / "summary.jsonl").write_text(json.dumps(summary) + "\n", encoding="utf-8")
     if errors:
         _log(f"arm {trace_index} problems: " + "; ".join(errors))
@@ -836,18 +806,40 @@ def _run_arm(trace_index: int, policy: str, suffix: str) -> dict[str, Any]:
 
 
 TIMING_NOTE = (
-    "Timing comparisons use the eight LB_POLICY timing arms only. Arm 9 "
-    "(LB_POLICY=profile) is tracing-perturbed: it is not a timing point "
-    "and must never be used as a baseline."
+    "All six arms are LB_POLICY timing arms (baseline, guard, spread, spread, "
+    "guard, baseline). This run has no profiler arm and no GC arm; guard and "
+    "spread only narrow the launch thread's CPU mask."
 )
+
+
+def _mask_determinism(summaries: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    """The two arms of one mask policy must derive the very same per-rank masks.
+
+    The masks are a deterministic function of the topology and the rank, so a
+    difference between run N and run M of the same policy means the arms were
+    not comparable and the ABBA order cannot separate drift from the policy.
+    """
+    report: dict[str, Any] = {}
+    errors: list[str] = []
+    for policy in MASK_POLICIES:
+        arms = [entry for entry in summaries if entry["policy"] == policy]
+        if not arms:
+            continue
+        observed = {str(entry["arm"]): entry.get("affinity_masks") or {} for entry in arms}
+        distinct = {json.dumps(masks, sort_keys=True) for masks in observed.values()}
+        consistent = len(distinct) == 1 and bool(arms[0].get("affinity_masks"))
+        report[policy] = {"arms": observed, "consistent": consistent}
+        if len(arms) > 1 and len(distinct) != 1:
+            errors.append(f"{policy}: per-rank masks differ between its arms: {observed}")
+    return report, errors
 
 
 def _build_overall(summaries: list[dict[str, Any]], *, complete: bool, aborted: bool = False) -> dict[str, Any]:
     timing = [entry for entry in summaries if entry["is_timing_point"]]
-    profile = [entry for entry in summaries if not entry["is_timing_point"]]
+    masks, mask_errors = _mask_determinism(timing)
     return {
         **_now(),
-        "job": "lingbot-usp4-cpu-affinity-gc-diagnostic",
+        "job": "lingbot-usp4-cpu-mask-diagnostic",
         "complete": complete,
         "aborted_after_timeout": aborted,
         "arms_recorded": len(summaries),
@@ -865,9 +857,12 @@ def _build_overall(summaries: list[dict[str, Any]], *, complete: bool, aborted: 
             for entry in summaries
         ],
         "timing_arms": timing,
-        "profile_arm": profile,
-        "ok": complete and not aborted and all(entry["ok"] for entry in summaries),
-        "timing_ok": not aborted and len(timing) == len(TIMED_ARMS) and all(entry["ok"] for entry in timing),
+        "affinity_masks": masks,
+        "errors": mask_errors,
+        "ok": complete and not aborted and not mask_errors and all(entry["ok"] for entry in summaries),
+        "timing_ok": (
+            not aborted and not mask_errors and len(timing) == len(TIMED_ARMS) and all(entry["ok"] for entry in timing)
+        ),
         "note": TIMING_NOTE,
     }
 
@@ -896,35 +891,29 @@ def main() -> int:
     for arm in TIMED_ARMS:
         summaries.append(_run_arm(*arm))
         if ABORT_ON_TIMEOUT and summaries[-1]["timed_out"]:
-            # A killed arm may leave descendants holding GPUs, and the remaining
-            # arms would no longer fit the step's 100 minute budget either. Keep
-            # what is measured, skip the rest.
+            # A killed arm may leave descendants holding GPUs, so what follows
+            # would no longer be comparable. Keep what is measured, skip the rest.
             aborted = True
             _log(f"arm {summaries[-1]['arm']} timed out; stopping the job with a partial manifest")
             break
+        # Rewrite the manifest after every arm: a lost agent later in the job
+        # must not cost the arms already measured.
+        partial = _build_overall(summaries, complete=len(summaries) == len(TIMED_ARMS))
+        _write_json(RESULTS_DIR / "lb_timing_manifest.json", partial)
+        _write_json(RESULTS_DIR / "lb_diag_summary.json", partial)
 
-    # Persist the timing manifest *before* the profile arm runs. The profile arm
-    # is the riskiest one (tracing, possible timeout/kill); its failure or a lost
-    # agent during it must not cost the timing arms already measured.
-    timing_only = _build_overall(summaries, complete=False, aborted=aborted)
-    timing_only["note"] = TIMING_NOTE + " This file holds the timing arms only; the profile arm had not yet run."
+    overall = _build_overall(summaries, complete=len(summaries) == len(TIMED_ARMS) and not aborted, aborted=aborted)
     if aborted:
-        timing_only["note"] += (
+        overall["note"] = TIMING_NOTE + (
             f" Partial: arm {summaries[-1]['arm']} hit the {ARM_TIMEOUT_S}s bound, so the job stopped there and the "
-            "remaining arms, including the profile arm, did not run."
+            "remaining arms did not run."
         )
-    _write_json(RESULTS_DIR / "lb_timing_manifest.json", timing_only)
-    _write_json(RESULTS_DIR / "lb_diag_summary.json", timing_only)
-    if aborted:
-        _report(summaries)
-        _log("job stopped after a timed-out arm; artifacts and traces are preserved above")
-        return 1
-
-    summaries.append(_run_arm(*PROFILE_ARM))
-    overall = _build_overall(summaries, complete=True)
+    _write_json(RESULTS_DIR / "lb_timing_manifest.json", overall)
     _write_json(RESULTS_DIR / "lb_diag_summary.json", overall)
     _report(summaries)
     if not overall["ok"]:
+        for problem in overall["errors"]:
+            _log(f"cross-arm problem: {problem}")
         _log("one or more arms failed; artifacts and traces are preserved above")
         return 1
     return 0

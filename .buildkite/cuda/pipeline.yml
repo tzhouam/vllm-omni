@@ -1,11 +1,11 @@
 # TEMPORARY (branch codex/lingbot-usp4-warmup-18): this entry YAML uploads only
 # the normal CI image build plus one H100_4 job — the standard nightly
-# lingbot-cuda-nightly-performance-4gpu-fast step running the nine-arm USP4
-# CPU and GC diagnostic (.buildkite/cuda/scripts/lb_ab.py). No other CI level is
-# uploaded from this branch. Restore the shipped skip-ci bootstrap upload before
-# merging.
+# lingbot-cuda-nightly-performance-4gpu-fast step running the six-arm USP4
+# CPU-affinity-mask diagnostic (.buildkite/cuda/scripts/lb_ab.py: baseline,
+# guard, spread, spread, guard, baseline). No other CI level is uploaded from
+# this branch. Restore the shipped skip-ci bootstrap upload before merging.
 steps:
-  - label: ":microscope: Upload LingBot USP4 CPU and GC diagnostic"
+  - label: ":microscope: Upload LingBot USP4 CPU affinity mask diagnostic"
     key: upload-ci-pipeline
     commands:
       - "python3 .buildkite/cuda/scripts/lb_upload.py"

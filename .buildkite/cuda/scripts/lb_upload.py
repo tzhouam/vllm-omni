@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-"""Temporary uploader for the LingBot USP4 CPU-affinity / GC diagnostic branch (not for main).
+"""Temporary uploader for the LingBot USP4 CPU-affinity-mask diagnostic branch (not for main).
 
 Uploads exactly the normal CI image build step plus one H100_4 job: the standard
 nightly ``lingbot-cuda-nightly-performance-4gpu-fast`` step, with its pytest call
-replaced by ``lb_ab.py`` (nine fresh subprocesses: eight timed ``LB_POLICY`` arms
-plus a trailing profile arm) and a 100 minute timeout. Each arm is itself bounded
-to ~9 minutes by the harness, so nine arms stay inside that step timeout and a
-single hung arm cannot consume the job.
+replaced by ``lb_ab.py`` (six fresh subprocesses, all of them timed ``LB_POLICY``
+arms: baseline, guard, spread, spread, guard, baseline) and a 100 minute timeout.
+Each arm is itself bounded to 12 minutes by the harness, so six arms stay inside
+that step timeout and a single hung arm cannot consume the job.
 
 The step retry is pinned to lost/stopped agents only, so a diagnostic assertion
-failure never silently repeats the whole ~90 minute experiment on fresh GPUs.
+failure never silently repeats the whole ~70 minute experiment on fresh GPUs.
 
 The step is reused, not re-declared: this patches ``test-nightly.yml`` in the
 ephemeral CPU checkout before rendering, then renders through the shipped
@@ -47,15 +47,12 @@ DIAGNOSTIC_COMMANDS = [
     "export BENCHMARK_DIR=tests/dfx/perf/results",
     "python3 .buildkite/cuda/scripts/lb_ab.py",
 ]
+# No profiler arm in this run, so there is no capture to collect: the evidence is
+# the DFX results plus the per-rank policy/stage JSONL traces.
 ARTIFACT_PATHS = [
     "tests/dfx/perf/results/*.json",
     "tests/dfx/perf/results/trace_*/*.jsonl",
     "tests/dfx/perf/results/trace_*/*.json",
-    "tests/dfx/perf/results/trace_*/*.json.gz",
-    "tests/dfx/perf/results/trace_*/*.nsys-rep",
-    # Older nsys builds emit .qdrep instead of .nsys-rep; the profile arm requires
-    # a non-empty capture, so both extensions must be uploaded.
-    "tests/dfx/perf/results/trace_*/*.qdrep",
 ]
 # Replaces the hardware preset retry: keep the manual button, retry only when the
 # agent itself is lost or stopped. Exit 1 (diagnostic assertion) is never retried.
