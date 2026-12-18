@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 import torch
 from vllm.logger import init_logger
 
+from vllm_omni import lb_timing
 from vllm_omni.diffusion.data import DiffusionOutput, OmniDiffusionConfig
 from vllm_omni.diffusion.diffusion_kv.metadata import DiffusionKVMetadata
 from vllm_omni.diffusion.distributed.member_batch import ExecutionBatch
@@ -802,6 +803,9 @@ class ARDiffusionModelRunner(DiffusionModelRunner):
         session_id = request_id
         chunk_started = self._stepwise_chunk_started.setdefault(request_id, time.perf_counter())
         self._active_stepwise_request_id = request_id
+        # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): absolute start of this wave on
+        # the same monotonic clock the per-stage records use.
+        wave_started_ns = lb_timing.now_ns()
         try:
             # Denoise steps inside one chunk need no device barrier; the chunk
             # boundary below is the meaningful one, and syncing per step would
@@ -818,6 +822,22 @@ class ARDiffusionModelRunner(DiffusionModelRunner):
                 # it must sit inside the same fail-closed scope as the step
                 # itself rather than leave cleanup to the scheduler's next cycle.
                 current_omni_platform.synchronize()
+                # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): this barrier already
+                # exists and already covers every device stage this chunk
+                # parked, so reading their CUDA events here adds no
+                # synchronization of its own. Capture the wave span first, then
+                # write the chunk's records out on every rank, rank 0 included.
+                lb_timing.record_span(
+                    "stepwise_wave",
+                    wave_started_ns,
+                    lb_timing.now_ns(),
+                    session=session_id,
+                    chunk=getattr(result, "chunk_index", None),
+                    chunk_e2e_ms=(time.perf_counter() - chunk_started) * 1e3,
+                    errored=errored,
+                    finished=finished,
+                )
+                lb_timing.flush()
                 if not errored:
                     self._sessions[session_id].finish_request(session_id)
         except Exception:

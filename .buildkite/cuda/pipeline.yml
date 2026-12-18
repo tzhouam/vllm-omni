@@ -1,9 +1,13 @@
-# Hook uploads this entry YAML; upload_pipeline.py --upload reads bootstrap-upload-steps.yml
-# and injects ``if`` by step ``key`` from skip-ci, or selects one job for a PR comment.
+# TEMPORARY (branch codex/lingbot-usp4-warmup-18): this entry YAML uploads only
+# the normal CI image build plus one H100_4 job — the standard nightly
+# lingbot-cuda-nightly-performance-4gpu-fast step running the four-arm USP4
+# warmup diagnostic (.buildkite/cuda/scripts/lb_ab.py). No other CI level is
+# uploaded from this branch. Restore the shipped skip-ci bootstrap upload before
+# merging.
 steps:
-  - label: ":github: Resolve skip-ci & upload pipeline"
+  - label: ":microscope: Upload LingBot USP4 warmup diagnostic"
     key: upload-ci-pipeline
     commands:
-      - "python3 .buildkite/common/scripts/upload_pipeline.py --upload .buildkite/cuda/bootstrap-upload-steps.yml"
+      - "python3 .buildkite/cuda/scripts/lb_upload.py"
     agents:
       queue: "medium_cpu_queue_premerge"

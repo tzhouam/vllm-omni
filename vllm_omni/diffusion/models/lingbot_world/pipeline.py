@@ -25,6 +25,7 @@ from transformers import AutoTokenizer, UMT5EncoderModel
 from vllm.logger import init_logger
 from vllm.model_executor.models.utils import AutoWeightsLoader
 
+from vllm_omni import lb_timing
 from vllm_omni.diffusion.data import ARDiffusionChunkMetadata, DiffusionOutput, OmniDiffusionConfig
 from vllm_omni.diffusion.distributed.autoencoders.autoencoder_kl_wan import DistributedAutoencoderKLWan
 from vllm_omni.diffusion.distributed.autoencoders.streaming_decode import StreamingDecodeState
@@ -2185,6 +2186,21 @@ class LingBotWorldCausalDMDPipeline(
         return state
 
     def _prepare_next_chunk(self, state: StepRequestState) -> None:
+        # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): time chunk preparation. This
+        # method runs in two distinct positions -- the opening chunk, prepared
+        # before any decode, and every later chunk, prepared immediately after
+        # the previous chunk's post_decode -- so the record carries which one
+        # it was rather than leaving both as an undifferentiated "prep".
+        session_state = self._ar_sessions.get(state.request_id)
+        with lb_timing.stage(
+            "prep_next_chunk",
+            session=state.request_id,
+            chunk=state.chunk_index,
+            first_chunk=session_state is None or session_state.next_chunk_index == 0,
+        ):
+            self._prepare_next_chunk_stages(state)
+
+    def _prepare_next_chunk_stages(self, state: StepRequestState) -> None:
         extra = state.extra
         inputs: _LingBotRequestInputs = extra["inputs"]
         block_frames = int(extra["block_frames"])
@@ -2350,19 +2366,27 @@ class LingBotWorldCausalDMDPipeline(
         schedule = extra["schedule"]
         step_in_chunk = state.step_in_chunk
         ar_context = self._ar_block_context(extra["ar_cross_attention"])
-        return self._dmd_blocks.probe_step(
-            current_latents=latents,
-            condition=extra["condition"],
-            camera=extra["camera"],
-            prompt_embeds=cast(torch.Tensor, state.prompt_embeds),
-            cache=None,
-            ar=ar_context,
-            start_frame=int(extra["start_frame"]),
-            timestep_value=schedule[step_in_chunk].timestep,
-            step_index=step_in_chunk,
-            camera_cache=extra["camera_cache"],
-            camera_pose=extra.get("retrieval_pose"),
-        )
+        # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): one record per DMD probe, so a
+        # chunk reports its four probes separately rather than as one total.
+        with lb_timing.stage(
+            "denoise_step",
+            session=state.request_id,
+            chunk=state.chunk_index,
+            step=step_in_chunk,
+        ):
+            return self._dmd_blocks.probe_step(
+                current_latents=latents,
+                condition=extra["condition"],
+                camera=extra["camera"],
+                prompt_embeds=cast(torch.Tensor, state.prompt_embeds),
+                cache=None,
+                ar=ar_context,
+                start_frame=int(extra["start_frame"]),
+                timestep_value=schedule[step_in_chunk].timestep,
+                step_index=step_in_chunk,
+                camera_cache=extra["camera_cache"],
+                camera_pose=extra.get("retrieval_pose"),
+            )
 
     def step_scheduler(self, state: StepRequestState, noise_pred: torch.Tensor, **kwargs: Any) -> None:
         del kwargs
@@ -2396,17 +2420,20 @@ class LingBotWorldCausalDMDPipeline(
         session_state = self._ar_sessions[state.request_id]
         if session_state.pending_encoder_cache is None:
             raise RuntimeError("LingBot condition encoder has no prepared chunk to commit.")
-        self._dmd_blocks.commit_block_kv(
-            latents=latents,
-            condition=extra["condition"],
-            camera=extra["camera"],
-            prompt_embeds=cast(torch.Tensor, state.prompt_embeds),
-            cache=None,
-            ar=self._ar_block_context(extra["ar_cross_attention"]),
-            start_frame=int(extra["start_frame"]),
-            camera_cache=extra.pop("camera_cache"),
-            camera_pose=extra.get("retrieval_pose"),
-        )
+        # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): post_decode is two stages with
+        # very different costs; keep the clean-K/V commit separate from decode.
+        with lb_timing.stage("commit_block_kv", session=state.request_id, chunk=state.chunk_index):
+            self._dmd_blocks.commit_block_kv(
+                latents=latents,
+                condition=extra["condition"],
+                camera=extra["camera"],
+                prompt_embeds=cast(torch.Tensor, state.prompt_embeds),
+                cache=None,
+                ar=self._ar_block_context(extra["ar_cross_attention"]),
+                start_frame=int(extra["start_frame"]),
+                camera_cache=extra.pop("camera_cache"),
+                camera_pose=extra.get("retrieval_pose"),
+            )
         completed_chunk_index = state.chunk_index
         inputs: _LingBotRequestInputs = extra["inputs"]
         # "video" is the payload key the output formatter treats as primary, so
@@ -2415,7 +2442,12 @@ class LingBotWorldCausalDMDPipeline(
         if inputs.output_type == "latent":
             payload: dict[str, Any] = {"latents": latents}
         else:
-            pixels = self._decode_chunk_to_pixels(latents, session_id=state.request_id)
+            with lb_timing.stage(
+                "decode_chunk_to_pixels",
+                session=state.request_id,
+                chunk=completed_chunk_index,
+            ):
+                pixels = self._decode_chunk_to_pixels(latents, session_id=state.request_id)
             payload = {} if pixels is None else {"video": pixels}
         output = {
             "payload": payload,

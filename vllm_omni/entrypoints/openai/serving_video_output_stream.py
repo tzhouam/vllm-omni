@@ -49,6 +49,7 @@ from PIL import Image
 from starlette.websockets import WebSocketState
 from vllm.logger import init_logger
 
+from vllm_omni import lb_timing
 from vllm_omni.diffusion.interaction.proxy import ProxyStreamSpec
 from vllm_omni.entrypoints.async_omni import AsyncOmni
 from vllm_omni.entrypoints.async_omni_base import ABORT_TIMEOUT_S
@@ -310,7 +311,19 @@ class OmniStreamingVideoOutputHandler:
                             await transport.send_json(metadata)
                             await transport.send_bytes(chunk)
 
+                    # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): transport send span.
+                    send_started_ns = lb_timing.now_ns()
                     await asyncio.wait_for(send_chunk(), timeout=idle_timeout)
+                    lb_timing.record_span(
+                        "send_chunk",
+                        send_started_ns,
+                        lb_timing.now_ns(),
+                        session=request_id,
+                        chunk=chunks_sent,
+                        generation_chunk_index=metadata.get("generation_chunk_index"),
+                        byte_length=metadata.get("byte_length"),
+                        num_frames=metadata.get("num_frames"),
+                    )
                     chunks_sent += 1
                     progress.touch()
                     if proxy is not None and "source_frames_consumed" in metadata:
@@ -1175,18 +1188,51 @@ class OmniStreamingVideoOutputHandler:
                 raise
 
         try:
+            # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): server-side CPU spans. The
+            # worker and the server mint different ids, so records carry the
+            # server request id plus this loop's order and, when the worker
+            # reported one, its generation_chunk_index.
+            lb_timing.set_role("server")
+            server_chunk_index = 0
+            wait_started_ns = lb_timing.now_ns()
             async for result in self._iter_generation_outputs(prompt, gen_params, request_id, progress):
+                received_ns = lb_timing.now_ns()
+                generation_chunk_index = None
+                if lb_timing.enabled():
+                    generation_chunk_index = self._extract_stream_metadata(result).get("generation_chunk_index")
+                # Spans the resumption of this loop to the arrival of the next
+                # output. The previous send completed before the loop resumed.
+                lb_timing.record_span(
+                    "receive_result",
+                    wait_started_ns,
+                    received_ns,
+                    session=request_id,
+                    chunk=server_chunk_index,
+                    generation_chunk_index=generation_chunk_index,
+                )
                 if result.error:
                     raise RuntimeError(str(result.error))
                 if proxy is not None:
                     proxy.engine_ready.set()
+                encode_started_ns = lb_timing.now_ns()
                 encoded_chunks = await loop.run_in_executor(
                     executor, lambda: list(self._encode_generation_result(result, request_id, encoder))
+                )
+                lb_timing.record_span(
+                    "encode",
+                    encode_started_ns,
+                    lb_timing.now_ns(),
+                    session=request_id,
+                    chunk=server_chunk_index,
+                    generation_chunk_index=generation_chunk_index,
+                    encoded_chunks=len(encoded_chunks),
                 )
                 for chunk, metadata in encoded_chunks:
                     if max_output_bytes is not None and len(chunk) > max_output_bytes:
                         raise ValueError("encoded streaming chunk exceeds streaming_pacing.max_output_bytes")
                     yield (chunk, metadata)
+                server_chunk_index += 1
+                wait_started_ns = lb_timing.now_ns()
 
             close_future = executor.submit(close_encoder)
             # Shield the queued close: cancelling the session must not cancel
