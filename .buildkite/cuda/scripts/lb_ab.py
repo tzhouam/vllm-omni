@@ -667,7 +667,8 @@ def _validate_policy_traces(trace_dir: Path, *, policy: str) -> list[str]:
                 if active_cpus - {core}:
                     errors.append(f"{label}: ran on CPUs {sorted(map(str, active_cpus))} while pinned to core {core}")
                 if active_masks - {(core,)}:
-                    errors.append(f"{label}: observed affinity mask {sorted(map(str, active_masks))}, expected [{core}]")
+                    seen = sorted(map(str, active_masks))
+                    errors.append(f"{label}: observed affinity mask {seen}, expected [{core}]")
             if not deactivates or any(row.get("affinity_restored") is not True for row in deactivates):
                 errors.append(f"{label}: thread affinity was not restored on deactivation")
         elif any(isinstance(row.get("affinity_core"), int) for row in activates):
@@ -688,7 +689,8 @@ def _validate_policy_traces(trace_dir: Path, *, policy: str) -> list[str]:
                     errors.append(f"{label}: profile_error at {row.get('where')!r}: {str(row.get('error'))[:200]}")
 
     if wants_affinity and len(cores) == EXPECTED_RANKS and len(set(cores.values())) != EXPECTED_RANKS:
-        errors.append(f"policy_*.jsonl: ranks share pinned cores {sorted(cores.items(), key=lambda item: str(item[0]))}")
+        shared = {str(rank): core for rank, core in sorted(cores.items(), key=lambda item: str(item[0]))}
+        errors.append(f"policy_*.jsonl: ranks do not hold distinct physical cores: {shared}")
     _log(f"validated policy records in {trace_dir.name} (policy={policy}): {'ok' if not errors else 'problems found'}")
     return errors
 
