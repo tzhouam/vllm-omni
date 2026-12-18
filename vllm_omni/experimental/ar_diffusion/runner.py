@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 import torch
 from vllm.logger import init_logger
 
-from vllm_omni import lb_timing
+from vllm_omni import lb_policy, lb_timing
 from vllm_omni.diffusion.data import DiffusionOutput, OmniDiffusionConfig
 from vllm_omni.diffusion.diffusion_kv.metadata import DiffusionKVMetadata
 from vllm_omni.diffusion.distributed.member_batch import ExecutionBatch
@@ -806,6 +806,10 @@ class ARDiffusionModelRunner(DiffusionModelRunner):
         # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): absolute start of this wave on
         # the same monotonic clock the per-stage records use.
         wave_started_ns = lb_timing.now_ns()
+        # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): the arm policy sees the start of
+        # every wave on this rank's own launch thread, and acts only on the
+        # first wave of a chunk. Inert unless LB_POLICY names an arm.
+        lb_policy.before_wave(request_id)
         try:
             # Denoise steps inside one chunk need no device barrier; the chunk
             # boundary below is the meaningful one, and syncing per step would
@@ -838,6 +842,11 @@ class ARDiffusionModelRunner(DiffusionModelRunner):
                     finished=finished,
                 )
                 lb_timing.flush()
+                # TEMPORARY DIAGNOSTIC (OMNI_EXP_11842): same already-paid
+                # barrier, after the per-stage records are out. Closes this
+                # chunk's NVTX range and samples this thread's scheduling
+                # counters; adds no barrier and no device work of its own.
+                lb_policy.after_chunk(request_id, finished)
                 if not errored:
                     self._sessions[session_id].finish_request(session_id)
         except Exception:

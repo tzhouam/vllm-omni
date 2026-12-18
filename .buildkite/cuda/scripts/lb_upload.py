@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM-Omni project
-"""Temporary uploader for the LingBot USP4 warmup A/B branch (not for main).
+"""Temporary uploader for the LingBot USP4 CPU-affinity / GC diagnostic branch (not for main).
 
 Uploads exactly the normal CI image build step plus one H100_4 job: the standard
 nightly ``lingbot-cuda-nightly-performance-4gpu-fast`` step, with its pytest call
-replaced by ``lb_ab.py`` (four fresh subprocesses) and a 100 minute timeout.
+replaced by ``lb_ab.py`` (nine fresh subprocesses: eight timed ``LB_POLICY`` arms
+plus a trailing profile arm) and a 100 minute timeout. Each arm is itself bounded
+to ~9 minutes by the harness, so nine arms stay inside that step timeout and a
+single hung arm cannot consume the job.
+
+The step retry is pinned to lost/stopped agents only, so a diagnostic assertion
+failure never silently repeats the whole ~90 minute experiment on fresh GPUs.
 
 The step is reused, not re-declared: this patches ``test-nightly.yml`` in the
 ephemeral CPU checkout before rendering, then renders through the shipped
@@ -44,7 +50,24 @@ DIAGNOSTIC_COMMANDS = [
 ARTIFACT_PATHS = [
     "tests/dfx/perf/results/*.json",
     "tests/dfx/perf/results/trace_*/*.jsonl",
+    "tests/dfx/perf/results/trace_*/*.json",
+    "tests/dfx/perf/results/trace_*/*.json.gz",
+    "tests/dfx/perf/results/trace_*/*.nsys-rep",
+    # Older nsys builds emit .qdrep instead of .nsys-rep; the profile arm requires
+    # a non-empty capture, so both extensions must be uploaded.
+    "tests/dfx/perf/results/trace_*/*.qdrep",
 ]
+# Replaces the hardware preset retry: keep the manual button, retry only when the
+# agent itself is lost or stopped. Exit 1 (diagnostic assertion) is never retried.
+RETRY = {
+    "manual": {"permit_on_passed": True},
+    "automatic": [
+        {"exit_status": -1, "limit": 1},
+        {"exit_status": 128, "limit": 1},
+        {"signal_reason": "agent_stop", "limit": 1},
+        {"signal_reason": "agent_refused", "limit": 1},
+    ],
+}
 
 
 def _find_job(doc: dict[str, Any]) -> dict[str, Any]:
@@ -71,6 +94,7 @@ def _patch_nightly_pipeline() -> None:
     job["commands"] = list(DIAGNOSTIC_COMMANDS)
     job["timeout_in_minutes"] = TIMEOUT_MINUTES
     job["artifact_paths"] = list(ARTIFACT_PATHS)
+    job["retry"] = {"manual": dict(RETRY["manual"]), "automatic": [dict(rule) for rule in RETRY["automatic"]]}
     NIGHTLY_PATH.write_text(yaml.safe_dump(doc, sort_keys=False, width=4096), encoding="utf-8")
     print(f"lb_upload: patched {NIGHTLY_PATH.name} step {JOB_KEY!r} in the ephemeral checkout", file=sys.stderr)
 
