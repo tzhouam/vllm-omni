@@ -1,0 +1,3561 @@
+[
+  {
+    "ttff_s": 10.90450799651444,
+    "total_s": 16.89672726392746,
+    "video_s": 4.458333333333334,
+    "effective_fps": 6.332587271408027,
+    "rtf_total": 3.7899201339650372,
+    "rtf_after_first_chunk": 1.9700446906563351,
+    "steady_chunks": [
+      1
+    ],
+    "steady_chunk_s": 4.86109652556479,
+    "steady_rtf": 3.4313622533398513,
+    "extra_startup_buffer_s": 3.444429858898123,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 10.90450799651444,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 7.697299762245486
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.86109652556479,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4313622533398513
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.1311227418482304,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.6960755334450648
+      }
+    ],
+    "name": "smoke",
+    "frames": 107,
+    "arm": "DFX",
+    "dump": false,
+    "ordinal": 0,
+    "sha256": "27b045d55deb2971c6b0175d135d2c82a7ccb27acbad8b00657a97a75fdda666",
+    "worker_checks": [
+      {
+        "ordinal": 0,
+        "rank": 0,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 0,
+        "rank": 1,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.041364327073097,
+    "total_s": 22.610118923708797,
+    "video_s": 10.125,
+    "effective_fps": 10.74740034848698,
+    "rtf_total": 2.2330981653045723,
+    "rtf_after_first_chunk": 1.328469427364865,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.4003853294998407,
+    "steady_rtf": 0.9885072914116522,
+    "extra_startup_buffer_s": 3.468037349482377,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.041364327073097,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 7.793904230875127
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.884704016149044,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4480263643405014
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.31102991476655,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9254328810116823
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.4062094185501337,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.992618413094212
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.40723661147058,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9933434904498212
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3877099584788084,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9795599706909235
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.171864677220583,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7211474936742049
+      }
+    ],
+    "name": "prime",
+    "frames": 243,
+    "arm": "-",
+    "dump": false,
+    "ordinal": 1,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "worker_checks": [
+      {
+        "ordinal": 1,
+        "rank": 0,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 1,
+        "rank": 1,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.543192842975259,
+    "total_s": 23.161246344447136,
+    "video_s": 10.125,
+    "effective_fps": 10.4916633753718,
+    "rtf_total": 2.287530503155273,
+    "rtf_after_first_chunk": 1.3341305456235648,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.4158269719531138,
+    "steady_rtf": 0.9994072743198451,
+    "extra_startup_buffer_s": 3.465189238389333,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.543192842975259,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 8.148136124453124
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.881855905056,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4460159329807056
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3139396514743567,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9274868128054282
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.424914140254259,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.00582174606183
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.4189654998481274,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0016227057751488
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.4036012757569551,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9907773711225565
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.174777029082179,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7229397102044179
+      }
+    ],
+    "name": "check_v1",
+    "frames": 243,
+    "arm": "-",
+    "dump": true,
+    "ordinal": 2,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 2,
+        "rank": 0,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 2,
+        "rank": 1,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.40554154291749,
+    "total_s": 22.99385178089142,
+    "video_s": 10.125,
+    "effective_fps": 10.568042375655404,
+    "rtf_total": 2.270997706754708,
+    "rtf_after_first_chunk": 1.3307150512505945,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.4127567385633786,
+    "steady_rtf": 0.9972400507506202,
+    "extra_startup_buffer_s": 3.448133359973629,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.40554154291749,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 8.050970500882933
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.864800026640296,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.43397648939315
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3206205293536186,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9322027266025543
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.4170550256967545,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0002741357859444
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.4367036428302526,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0141437478801782
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3845115471631289,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.977302268585738
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.164619466289878,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7166889023322326
+      }
+    ],
+    "name": "check_d",
+    "frames": 243,
+    "arm": "D",
+    "dump": true,
+    "ordinal": 3,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 3,
+        "rank": 0,
+        "mode": "D",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 3,
+        "rank": 1,
+        "mode": "D",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.305957928299904,
+    "total_s": 22.87040767632425,
+    "video_s": 10.125,
+    "effective_fps": 10.625083883028323,
+    "rtf_total": 2.2588056964270864,
+    "rtf_after_first_chunk": 1.3279750906822212,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.406156286597252,
+    "steady_rtf": 0.9925809081862954,
+    "extra_startup_buffer_s": 3.4379290615518885,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.305957928299904,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 7.9806761846822845
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.8545957282185555,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4267734552130977
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3091191835701466,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9240841295789269
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.4617646597325802,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0318338774582918
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.367486596107483,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9652846560758702
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3892176039516926,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9806241910247241
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1822659764438868,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.727548293196238
+      }
+    ],
+    "name": "check_fx",
+    "frames": 243,
+    "arm": "FX",
+    "dump": true,
+    "ordinal": 4,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 4,
+        "rank": 0,
+        "mode": "FX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 4,
+        "rank": 1,
+        "mode": "FX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.535736663267016,
+    "total_s": 23.119906347244978,
+    "video_s": 10.125,
+    "effective_fps": 10.510423197668205,
+    "rtf_total": 2.28344754046864,
+    "rtf_after_first_chunk": 1.3302395809352683,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.4003721581151087,
+    "steady_rtf": 0.9884979939636062,
+    "extra_startup_buffer_s": 3.4832343844075995,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.535736663267016,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 8.142872938776717
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.899901051074266,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.458753683111247
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.2980538383126259,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9162732976324418
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.4081930462270975,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9940186208661864
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.4053088817745447,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9919827400761492
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3876145463436842,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9794926209484829
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1850983202457428,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7292912739973801
+      }
+    ],
+    "name": "check_dfx",
+    "frames": 243,
+    "arm": "DFX",
+    "dump": true,
+    "ordinal": 5,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 5,
+        "rank": 0,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 5,
+        "rank": 1,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.62938903644681,
+    "total_s": 23.290360014885664,
+    "video_s": 10.125,
+    "effective_fps": 10.433501235905775,
+    "rtf_total": 2.3002824706059917,
+    "rtf_after_first_chunk": 1.339058868337476,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.4164258434126775,
+    "steady_rtf": 0.9998300071148312,
+    "extra_startup_buffer_s": 3.511384976406892,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.62938903644681,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 8.208980496315395
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.928051643073559,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4786246892283943
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3467188403010368,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9506250637419082
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.4334003236144781,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0118119931396317
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3931365236639977,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9833904872922336
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.4227406829595566,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0042875409126282
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1369229648262262,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.6996449014315238
+      }
+    ],
+    "name": "check_cdfx",
+    "frames": 243,
+    "arm": "CDFX",
+    "dump": true,
+    "ordinal": 6,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 6,
+        "rank": 0,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 6,
+        "rank": 1,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 16.661130111664534,
+    "total_s": 28.276732759550214,
+    "video_s": 10.125,
+    "effective_fps": 8.593637817577383,
+    "rtf_total": 2.7927637293382928,
+    "rtf_after_first_chunk": 1.3338491078911785,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.4076532075802486,
+    "steady_rtf": 0.9936375582919401,
+    "extra_startup_buffer_s": 3.518209484716256,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 16.661130111664534,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 11.760797725880847
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.934876151382923,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.483441989211475
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.2834176532924175,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9059418729122947
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.4359252415597439,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0135942881598192
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3914470374584198,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9821979087941787
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3955873437225819,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9851204779218224
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.174349220469594,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.722676443365904
+      }
+    ],
+    "name": "short_1_v1",
+    "frames": 243,
+    "arm": "-",
+    "dump": false,
+    "ordinal": 7,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 7,
+        "rank": 0,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 7,
+        "rank": 1,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 14.045421712100506,
+    "total_s": 25.656643856316805,
+    "video_s": 10.125,
+    "effective_fps": 9.471230974746998,
+    "rtf_total": 2.5339895166732647,
+    "rtf_after_first_chunk": 1.333346083546369,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.3968927959601085,
+    "steady_rtf": 0.9860419736189,
+    "extra_startup_buffer_s": 3.4944685821731882,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 14.045421712100506,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 9.914415326188593
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.911135248839855,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.466683705063427
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3027745112776756,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9196055373724769
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.4027121923863888,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9901497828609802
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3900100886821747,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9811835920109467
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3979561068117619,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9867925459847731
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.206633996218443,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7425439976728879
+      }
+    ],
+    "name": "short_1_d",
+    "frames": 243,
+    "arm": "D",
+    "dump": false,
+    "ordinal": 8,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 8,
+        "rank": 0,
+        "mode": "D",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 8,
+        "rank": 1,
+        "mode": "D",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 72.96074087172747,
+    "total_s": 84.47252794541419,
+    "video_s": 10.125,
+    "effective_fps": 2.876674889580973,
+    "rtf_total": 8.34296572300387,
+    "rtf_after_first_chunk": 1.321927702241537,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.388860000918309,
+    "steady_rtf": 0.9803717653541003,
+    "extra_startup_buffer_s": 3.480228253950675,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 72.96074087172747,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 51.501699438866446
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.896894920617342,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4566317086710647
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.2995145954191685,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9173044202958835
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3870885241776705,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.979121311184238
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3935542479157448,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9836853514699374
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3859372306615114,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9783086334081257
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1487975548952818,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7069523414740195
+      }
+    ],
+    "name": "short_1_fx",
+    "frames": 243,
+    "arm": "FX",
+    "dump": false,
+    "ordinal": 9,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 9,
+        "rank": 0,
+        "mode": "FX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 9,
+        "rank": 1,
+        "mode": "FX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 12.481462858617306,
+    "total_s": 23.96518012881279,
+    "video_s": 10.125,
+    "effective_fps": 10.13971097625286,
+    "rtf_total": 2.366931370746942,
+    "rtf_after_first_chunk": 1.3187043755248402,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.384065883855025,
+    "steady_rtf": 0.9769876827211941,
+    "extra_startup_buffer_s": 3.4530251168956356,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 12.481462858617306,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 8.810444370788685
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.869691783562303,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.437429494279272
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.288871331140399,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.909791527863811
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.389610668644309,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9809016484548063
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3844582084566355,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9772646177340956
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3781287744641304,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9727967819746802
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1729565039277077,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7218193870324355
+      }
+    ],
+    "name": "short_1_dfx",
+    "frames": 243,
+    "arm": "DFX",
+    "dump": false,
+    "ordinal": 10,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 10,
+        "rank": 0,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 10,
+        "rank": 1,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 22.97784260287881,
+    "total_s": 34.5434941444546,
+    "video_s": 10.125,
+    "effective_fps": 7.034609729514283,
+    "rtf_total": 3.411703125378232,
+    "rtf_after_first_chunk": 1.3281130956833442,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.3946121912449598,
+    "steady_rtf": 0.9844321349964421,
+    "extra_startup_buffer_s": 3.463605010261138,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 22.97784260287881,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 16.2196536020321
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.880271676927805,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.44489765430198
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3484306670725346,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9518334120512009
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.415864560753107,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9994338075904284
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3973931558430195,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9863951688303666
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.370578857138753,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9674674285685314
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1531126238405704,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7096077685172741
+      }
+    ],
+    "name": "short_1_cdfx",
+    "frames": 243,
+    "arm": "CDFX",
+    "dump": false,
+    "ordinal": 11,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 11,
+        "rank": 0,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 11,
+        "rank": 1,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.151871411129832,
+    "total_s": 22.65878228470683,
+    "video_s": 10.125,
+    "effective_fps": 10.724318586352666,
+    "rtf_total": 2.2379044231809218,
+    "rtf_after_first_chunk": 1.3213677558174544,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.3868509971847136,
+    "steady_rtf": 0.9789536450715626,
+    "extra_startup_buffer_s": 3.447391978775461,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.151871411129832,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 7.8719092313857635
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.864058645442128,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.433453161488561
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3365976251661777,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9434806765878901
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3722517229616642,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9686482750317629
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3895053751766682,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9808273236541186
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3987958934158087,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9873853365288061
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1457016114145517,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.705047145485878
+      }
+    ],
+    "name": "short_2_cdfx",
+    "frames": 243,
+    "arm": "CDFX",
+    "dump": false,
+    "ordinal": 12,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 12,
+        "rank": 0,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 12,
+        "rank": 1,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 10.8753527328372,
+    "total_s": 22.32487265020609,
+    "video_s": 10.125,
+    "effective_fps": 10.884720544990737,
+    "rtf_total": 2.204925693847515,
+    "rtf_after_first_chunk": 1.3147774067792024,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.3801857139915228,
+    "steady_rtf": 0.9742487392881337,
+    "extra_startup_buffer_s": 3.439588937287529,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 10.8753527328372,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 7.676719576120377
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.856255603954196,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4279451322029617
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.2924210913479328,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9122972409514819
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3869058713316917,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.978992379763547
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3796642236411572,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9738806284525815
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3739870470017195,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9698732096482725
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1602860800921917,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7140222031336564
+      }
+    ],
+    "name": "short_2_dfx",
+    "frames": 243,
+    "arm": "DFX",
+    "dump": false,
+    "ordinal": 13,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 13,
+        "rank": 0,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 13,
+        "rank": 1,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 10.87028463371098,
+    "total_s": 22.390014292672276,
+    "video_s": 10.125,
+    "effective_fps": 10.85305247346484,
+    "rtf_total": 2.211359436313311,
+    "rtf_after_first_chunk": 1.3228397694501008,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.3901592021187146,
+    "steady_rtf": 0.9812888485543868,
+    "extra_startup_buffer_s": 3.4774840747316675,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 10.87028463371098,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 7.673142094384221
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.8941507413983345,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4546946409870594
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.2978918142616749,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9161589277141234
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3830456342548132,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9762675065328092
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3963187225162983,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9856367453056223
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3911132495850325,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9819622938247288
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1572094969451427,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7121289211970109
+      }
+    ],
+    "name": "short_2_fx",
+    "frames": 243,
+    "arm": "FX",
+    "dump": false,
+    "ordinal": 14,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 14,
+        "rank": 0,
+        "mode": "FX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 14,
+        "rank": 1,
+        "mode": "FX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 15.404096942394972,
+    "total_s": 26.936743292957544,
+    "video_s": 10.125,
+    "effective_fps": 9.021135085158232,
+    "rtf_total": 2.6604190906624736,
+    "rtf_after_first_chunk": 1.324323025901922,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.3879457656294107,
+    "steady_rtf": 0.9797264227972311,
+    "extra_startup_buffer_s": 3.4637101137389736,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 15.404096942394972,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 10.873480194631744
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.880376780405641,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.444971844992217
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3225242756307125,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9335465475040323
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.38130858913064,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9750413570333929
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.4023405108600855,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9898874194306485
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3801881968975067,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9742504919276518
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1659079976379871,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7174818447002997
+      }
+    ],
+    "name": "short_2_d",
+    "frames": 243,
+    "arm": "D",
+    "dump": false,
+    "ordinal": 15,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 15,
+        "rank": 0,
+        "mode": "D",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 15,
+        "rank": 1,
+        "mode": "D",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.052326863631606,
+    "total_s": 22.72808750718832,
+    "video_s": 10.125,
+    "effective_fps": 10.691616702159617,
+    "rtf_total": 2.244749383426007,
+    "rtf_after_first_chunk": 1.3407572030878523,
+    "steady_chunks": [
+      3,
+      4,
+      5
+    ],
+    "steady_chunk_s": 1.3894762719670932,
+    "steady_rtf": 0.9808067802120657,
+    "extra_startup_buffer_s": 3.516199118768175,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.052326863631606,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 7.801642491975251
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.932865785434842,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4820229073657707
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3769471421837807,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9719626886003158
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3481540847569704,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9516381774755085
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.4131469205021858,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9975154732956605
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.4071278106421232,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9932666898650281
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.1975189000368118,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7369347077149612
+      }
+    ],
+    "name": "short_2_v1",
+    "frames": 243,
+    "arm": "-",
+    "dump": false,
+    "ordinal": 16,
+    "sha256": "b451ecbfd532880dd7b536a7d08c8c1a9420a92f13526815a48633a328b78514",
+    "sha256_matches_baseline": true,
+    "worker_checks": [
+      {
+        "ordinal": 16,
+        "rank": 0,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 16,
+        "rank": 1,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 24.03398397192359,
+    "total_s": 65.0787510201335,
+    "video_s": 39.875,
+    "effective_fps": 14.705260703358178,
+    "rtf_total": 1.6320689911005266,
+    "rtf_after_first_chunk": 1.0672528809935402,
+    "steady_chunks": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "steady_chunk_s": 1.40335558145307,
+    "steady_rtf": 0.9906039398492259,
+    "extra_startup_buffer_s": 3.445486328875025,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 24.03398397192359,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 16.965165156651945
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.862152995541692,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4321079968529586
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.339247228577733,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9453509848783997
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3876483961939812,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9795165149604572
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.402647128328681,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9901038552908336
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.519597638398409,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.072657156516524
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.3067314717918634,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.922398685970727
+      },
+      {
+        "chunk": 7,
+        "wall_s": 1.383863689377904,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9768449572079322
+      },
+      {
+        "chunk": 8,
+        "wall_s": 1.4528214801102877,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0255210447837324
+      },
+      {
+        "chunk": 9,
+        "wall_s": 1.3514512032270432,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9539655552190892
+      },
+      {
+        "chunk": 10,
+        "wall_s": 1.3915661200881004,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.982281967121012
+      },
+      {
+        "chunk": 11,
+        "wall_s": 1.4004641454666853,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9885629262117778
+      },
+      {
+        "chunk": 12,
+        "wall_s": 1.3958010151982307,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9852713048458099
+      },
+      {
+        "chunk": 13,
+        "wall_s": 1.41095563583076,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9959686841158305
+      },
+      {
+        "chunk": 14,
+        "wall_s": 1.3971900548785925,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9862518034437123
+      },
+      {
+        "chunk": 15,
+        "wall_s": 1.417993737384677,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0009367558009483
+      },
+      {
+        "chunk": 16,
+        "wall_s": 1.410885989665985,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.995919522117166
+      },
+      {
+        "chunk": 17,
+        "wall_s": 1.4240921903401613,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0052415461224669
+      },
+      {
+        "chunk": 18,
+        "wall_s": 1.3928639013320208,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9831980479990734
+      },
+      {
+        "chunk": 19,
+        "wall_s": 1.4071948379278183,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9933140032431658
+      },
+      {
+        "chunk": 20,
+        "wall_s": 1.4107068330049515,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9957930585917304
+      },
+      {
+        "chunk": 21,
+        "wall_s": 1.382613779976964,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9759626682190333
+      },
+      {
+        "chunk": 22,
+        "wall_s": 1.4008507318794727,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9888358107384513
+      },
+      {
+        "chunk": 23,
+        "wall_s": 1.410582670941949,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9957054147825521
+      },
+      {
+        "chunk": 24,
+        "wall_s": 1.4436835646629333,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0190707515267765
+      },
+      {
+        "chunk": 25,
+        "wall_s": 1.3646602593362331,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9632895948255763
+      },
+      {
+        "chunk": 26,
+        "wall_s": 1.4136674795299768,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9978829267270424
+      },
+      {
+        "chunk": 27,
+        "wall_s": 1.1628328692167997,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7155894579795691
+      }
+    ],
+    "name": "long_1_v1",
+    "frames": 957,
+    "arm": "-",
+    "dump": false,
+    "ordinal": 17,
+    "sha256": "ceba6440786df3fc5872d07cd6472bb92c80283bdf2130bbc07ca88431679d4f",
+    "sha256_matches_first_957": true,
+    "worker_checks": [
+      {
+        "ordinal": 17,
+        "rank": 0,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 17,
+        "rank": 1,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 18.60502925887704,
+    "total_s": 59.35592765547335,
+    "video_s": 39.875,
+    "effective_fps": 16.123073765350423,
+    "rtf_total": 1.4885499098551311,
+    "rtf_after_first_chunk": 1.059611659283111,
+    "steady_chunks": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "steady_chunk_s": 1.3892787328610818,
+    "steady_rtf": 0.9806673408431165,
+    "extra_startup_buffer_s": 3.526385999595125,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 18.60502925887704,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 13.132961829795557
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.943052666261792,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4892136467730297
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3147097993642092,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.92803044661003
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3557068761438131,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9569695596309269
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.4038380198180676,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9909444845774594
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.4008894078433514,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9888631114188362
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.3504181802272797,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9532363625133738
+      },
+      {
+        "chunk": 7,
+        "wall_s": 1.39287631213665,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9832068085670471
+      },
+      {
+        "chunk": 8,
+        "wall_s": 1.4433354195207357,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.018825002014637
+      },
+      {
+        "chunk": 9,
+        "wall_s": 1.328748980537057,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9379404568496872
+      },
+      {
+        "chunk": 10,
+        "wall_s": 1.4091391433030367,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9946864540962611
+      },
+      {
+        "chunk": 11,
+        "wall_s": 1.3844804000109434,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9772802823606659
+      },
+      {
+        "chunk": 12,
+        "wall_s": 1.3773690052330494,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9722604742821525
+      },
+      {
+        "chunk": 13,
+        "wall_s": 1.4085174016654491,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9942475776461993
+      },
+      {
+        "chunk": 14,
+        "wall_s": 1.4168264735490084,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0001128048581236
+      },
+      {
+        "chunk": 15,
+        "wall_s": 1.4116815514862537,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9964810951667673
+      },
+      {
+        "chunk": 16,
+        "wall_s": 1.3909058514982462,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9818158951752326
+      },
+      {
+        "chunk": 17,
+        "wall_s": 1.3855322394520044,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9780227572602384
+      },
+      {
+        "chunk": 18,
+        "wall_s": 1.3550246562808752,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.956487992668853
+      },
+      {
+        "chunk": 19,
+        "wall_s": 1.3947135973721743,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9845037157921229
+      },
+      {
+        "chunk": 20,
+        "wall_s": 1.3855212945491076,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9780150314464288
+      },
+      {
+        "chunk": 21,
+        "wall_s": 1.389578739181161,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9808791100102312
+      },
+      {
+        "chunk": 22,
+        "wall_s": 1.3807543646544218,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9746501397560624
+      },
+      {
+        "chunk": 23,
+        "wall_s": 1.38612424954772,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.978440646739567
+      },
+      {
+        "chunk": 24,
+        "wall_s": 1.4491862338036299,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0229549885672682
+      },
+      {
+        "chunk": 25,
+        "wall_s": 1.3419882878661156,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9472858502584345
+      },
+      {
+        "chunk": 26,
+        "wall_s": 1.3995329029858112,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9879055785782196
+      },
+      {
+        "chunk": 27,
+        "wall_s": 1.150446342304349,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7079669798795993
+      }
+    ],
+    "name": "long_1_dfx",
+    "frames": 957,
+    "arm": "DFX",
+    "dump": false,
+    "ordinal": 18,
+    "sha256": "ceba6440786df3fc5872d07cd6472bb92c80283bdf2130bbc07ca88431679d4f",
+    "sha256_matches_first_957": true,
+    "worker_checks": [
+      {
+        "ordinal": 18,
+        "rank": 0,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 18,
+        "rank": 1,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 21.16103102453053,
+    "total_s": 62.41241775639355,
+    "video_s": 39.875,
+    "effective_fps": 15.333487059183259,
+    "rtf_total": 1.565201699219901,
+    "rtf_after_first_chunk": 1.072625440481812,
+    "steady_chunks": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "steady_chunk_s": 1.4132927956525236,
+    "steady_rtf": 0.9976184439900166,
+    "extra_startup_buffer_s": 3.454156457756956,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 21.16103102453053,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 14.937198370256844
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.870823124423623,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4382280878284397
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.3524028230458498,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9546372868558939
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3775703012943268,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9724025656195248
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.4158335756510496,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.999411935753682
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.4040303565561771,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9910802516867132
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.393185019493103,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9834247196421904
+      },
+      {
+        "chunk": 7,
+        "wall_s": 1.4308968856930733,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.010044860489228
+      },
+      {
+        "chunk": 8,
+        "wall_s": 1.4836537465453148,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0472849975613987
+      },
+      {
+        "chunk": 9,
+        "wall_s": 1.3128088004887104,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9266885650508544
+      },
+      {
+        "chunk": 10,
+        "wall_s": 1.420761002227664,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0028901192195274
+      },
+      {
+        "chunk": 11,
+        "wall_s": 1.4073717650026083,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9934388929430176
+      },
+      {
+        "chunk": 12,
+        "wall_s": 1.4018088337033987,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9895121179082814
+      },
+      {
+        "chunk": 13,
+        "wall_s": 1.4196008164435625,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.002071164548397
+      },
+      {
+        "chunk": 14,
+        "wall_s": 1.3990686014294624,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9875778363031499
+      },
+      {
+        "chunk": 15,
+        "wall_s": 1.427561292424798,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0076903240645632
+      },
+      {
+        "chunk": 16,
+        "wall_s": 1.4158419165760279,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9994178234654314
+      },
+      {
+        "chunk": 17,
+        "wall_s": 1.427010552957654,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.007301566793638
+      },
+      {
+        "chunk": 18,
+        "wall_s": 1.424002293497324,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0051780895275229
+      },
+      {
+        "chunk": 19,
+        "wall_s": 1.3931935671716928,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9834307532976655
+      },
+      {
+        "chunk": 20,
+        "wall_s": 1.4116398934274912,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.996451689478229
+      },
+      {
+        "chunk": 21,
+        "wall_s": 1.4077073354274035,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9936757661840494
+      },
+      {
+        "chunk": 22,
+        "wall_s": 1.4725392032414675,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0394394375822122
+      },
+      {
+        "chunk": 23,
+        "wall_s": 1.4159149378538132,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9994693678968093
+      },
+      {
+        "chunk": 24,
+        "wall_s": 1.4168711882084608,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0001443681471487
+      },
+      {
+        "chunk": 25,
+        "wall_s": 1.3971047066152096,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9861915576107361
+      },
+      {
+        "chunk": 26,
+        "wall_s": 1.443050503730774,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0186238849864286
+      },
+      {
+        "chunk": 27,
+        "wall_s": 1.1091336887329817,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.6825438084510657
+      }
+    ],
+    "name": "long_1_cdfx",
+    "frames": 957,
+    "arm": "CDFX",
+    "dump": false,
+    "ordinal": 19,
+    "sha256": "ceba6440786df3fc5872d07cd6472bb92c80283bdf2130bbc07ca88431679d4f",
+    "sha256_matches_first_957": true,
+    "worker_checks": [
+      {
+        "ordinal": 19,
+        "rank": 0,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 19,
+        "rank": 1,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 16.446136901155114,
+    "total_s": 57.301517102867365,
+    "video_s": 39.875,
+    "effective_fps": 16.701128493369538,
+    "rtf_total": 1.4370286420781784,
+    "rtf_after_first_chunk": 1.062328412612236,
+    "steady_chunks": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "steady_chunk_s": 1.3973224336902301,
+    "steady_rtf": 0.9863452473107506,
+    "extra_startup_buffer_s": 3.4482012030978995,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 16.446136901155114,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 11.60903781258008
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.864867869764566,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.434024378657341
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.326262479647994,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9361852797515252
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3933192379772663,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9835194621015997
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3886781837791204,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9802434238440849
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3946880362927914,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9844856726772644
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.4101450946182013,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9953965373775537
+      },
+      {
+        "chunk": 7,
+        "wall_s": 1.3676522094756365,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.965401559629861
+      },
+      {
+        "chunk": 8,
+        "wall_s": 1.3912775944918394,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9820783019942395
+      },
+      {
+        "chunk": 9,
+        "wall_s": 1.4099711179733276,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9952737303341136
+      },
+      {
+        "chunk": 10,
+        "wall_s": 1.3804302904754877,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9744213815121089
+      },
+      {
+        "chunk": 11,
+        "wall_s": 1.4058493990451097,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9923642816789009
+      },
+      {
+        "chunk": 12,
+        "wall_s": 1.4023443888872862,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9898901568616137
+      },
+      {
+        "chunk": 13,
+        "wall_s": 1.3848120849579573,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9775144129114992
+      },
+      {
+        "chunk": 14,
+        "wall_s": 1.3857531920075417,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9781787237700293
+      },
+      {
+        "chunk": 15,
+        "wall_s": 1.4207945466041565,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0029137976029339
+      },
+      {
+        "chunk": 16,
+        "wall_s": 1.4266408309340477,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0070405865416807
+      },
+      {
+        "chunk": 17,
+        "wall_s": 1.394382044672966,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9842696785926819
+      },
+      {
+        "chunk": 18,
+        "wall_s": 1.3834687490016222,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9765661757658509
+      },
+      {
+        "chunk": 19,
+        "wall_s": 1.397094612941146,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9861844326643382
+      },
+      {
+        "chunk": 20,
+        "wall_s": 1.3945614416152239,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9843963117283933
+      },
+      {
+        "chunk": 21,
+        "wall_s": 1.391761653125286,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9824199904413784
+      },
+      {
+        "chunk": 22,
+        "wall_s": 1.3986078165471554,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9872525763862273
+      },
+      {
+        "chunk": 23,
+        "wall_s": 1.4010507706552744,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9889770145801936
+      },
+      {
+        "chunk": 24,
+        "wall_s": 1.4126064889132977,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9971339921740924
+      },
+      {
+        "chunk": 25,
+        "wall_s": 1.3862948790192604,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9785610910724191
+      },
+      {
+        "chunk": 26,
+        "wall_s": 1.4135537445545197,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.997802643214955
+      },
+      {
+        "chunk": 27,
+        "wall_s": 1.128511443734169,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.6944685807594886
+      }
+    ],
+    "name": "long_2_cdfx",
+    "frames": 957,
+    "arm": "CDFX",
+    "dump": false,
+    "ordinal": 20,
+    "sha256": "ceba6440786df3fc5872d07cd6472bb92c80283bdf2130bbc07ca88431679d4f",
+    "sha256_matches_first_957": true,
+    "worker_checks": [
+      {
+        "ordinal": 20,
+        "rank": 0,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 20,
+        "rank": 1,
+        "mode": "CDFX",
+        "commit_first": true,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.765235172584653,
+    "total_s": 52.537332002073526,
+    "video_s": 39.875,
+    "effective_fps": 18.215618561715875,
+    "rtf_total": 1.3175506458200257,
+    "rtf_after_first_chunk": 1.0601628644720833,
+    "steady_chunks": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "steady_chunk_s": 1.3917129726614803,
+    "steady_rtf": 0.9823856277610449,
+    "extra_startup_buffer_s": 3.491518694286545,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.765235172584653,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 8.304871886530343
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.908185360953212,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.4646014312610904
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.319796845316887,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.931621302576626
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3730404879897833,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9692050503457293
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.3904186561703682,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.981471992590848
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.3965822625905275,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9858227735933135
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.385171316564083,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9777679881628821
+      },
+      {
+        "chunk": 7,
+        "wall_s": 1.3894027434289455,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9807548777145497
+      },
+      {
+        "chunk": 8,
+        "wall_s": 1.407695185393095,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9936671896892435
+      },
+      {
+        "chunk": 9,
+        "wall_s": 1.3746930621564388,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9703715732868979
+      },
+      {
+        "chunk": 10,
+        "wall_s": 1.3931162804365158,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9833761979551876
+      },
+      {
+        "chunk": 11,
+        "wall_s": 1.3802607860416174,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9743017313234946
+      },
+      {
+        "chunk": 12,
+        "wall_s": 1.3874893318861723,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9794042342725922
+      },
+      {
+        "chunk": 13,
+        "wall_s": 1.3932217303663492,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9834506331997759
+      },
+      {
+        "chunk": 14,
+        "wall_s": 1.3858806788921356,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9782687145120956
+      },
+      {
+        "chunk": 15,
+        "wall_s": 1.4010667968541384,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9889883271911565
+      },
+      {
+        "chunk": 16,
+        "wall_s": 1.3991324994713068,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9876229408032753
+      },
+      {
+        "chunk": 17,
+        "wall_s": 1.40259226039052,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9900651249815435
+      },
+      {
+        "chunk": 18,
+        "wall_s": 1.3871519640088081,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9791660922415115
+      },
+      {
+        "chunk": 19,
+        "wall_s": 1.3960210923105478,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9854266533956808
+      },
+      {
+        "chunk": 20,
+        "wall_s": 1.3869753908365965,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9790414523552445
+      },
+      {
+        "chunk": 21,
+        "wall_s": 1.3928211703896523,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.983167884980931
+      },
+      {
+        "chunk": 22,
+        "wall_s": 1.3878383431583643,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.97965059517061
+      },
+      {
+        "chunk": 23,
+        "wall_s": 1.4007202200591564,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9887436847476397
+      },
+      {
+        "chunk": 24,
+        "wall_s": 1.4145681206136942,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9985186733743723
+      },
+      {
+        "chunk": 25,
+        "wall_s": 1.37523334287107,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9707529479089905
+      },
+      {
+        "chunk": 26,
+        "wall_s": 1.4000176209956408,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9882477324675111
+      },
+      {
+        "chunk": 27,
+        "wall_s": 1.1430032793432474,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7033866334419984
+      }
+    ],
+    "name": "long_2_dfx",
+    "frames": 957,
+    "arm": "DFX",
+    "dump": false,
+    "ordinal": 21,
+    "sha256": "ceba6440786df3fc5872d07cd6472bb92c80283bdf2130bbc07ca88431679d4f",
+    "sha256_matches_first_957": true,
+    "worker_checks": [
+      {
+        "ordinal": 21,
+        "rank": 0,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 21,
+        "rank": 1,
+        "mode": "DFX",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": true,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  },
+  {
+    "ttff_s": 11.994881130754948,
+    "total_s": 53.1090004555881,
+    "video_s": 39.875,
+    "effective_fps": 18.019544555358035,
+    "rtf_total": 1.33188715876083,
+    "rtf_after_first_chunk": 1.0690561904615337,
+    "steady_chunks": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "steady_chunk_s": 1.4075344474986196,
+    "steady_rtf": 0.9935537276460843,
+    "extra_startup_buffer_s": 3.4397748851527767,
+    "chunks": [
+      {
+        "chunk": 0,
+        "wall_s": 11.994881130754948,
+        "emitted_frames": 34,
+        "generated_frames": 39,
+        "budget_s": 1.4166666666666667,
+        "rtf": 8.466974915827022
+      },
+      {
+        "chunk": 1,
+        "wall_s": 4.856441551819444,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 3.428076389519607
+      },
+      {
+        "chunk": 2,
+        "wall_s": 1.331884952262044,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.940154083949678
+      },
+      {
+        "chunk": 3,
+        "wall_s": 1.3939054012298584,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.983933224397547
+      },
+      {
+        "chunk": 4,
+        "wall_s": 1.417091703042388,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0003000256769796
+      },
+      {
+        "chunk": 5,
+        "wall_s": 1.4087739437818527,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9944286661989548
+      },
+      {
+        "chunk": 6,
+        "wall_s": 1.3977649100124836,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9866575835382236
+      },
+      {
+        "chunk": 7,
+        "wall_s": 1.4098681695759296,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9952010608771268
+      },
+      {
+        "chunk": 8,
+        "wall_s": 1.4046221226453781,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9914979689261492
+      },
+      {
+        "chunk": 9,
+        "wall_s": 1.4006371479481459,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9886850456104559
+      },
+      {
+        "chunk": 10,
+        "wall_s": 1.4115523379296064,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9963898855973692
+      },
+      {
+        "chunk": 11,
+        "wall_s": 1.4092323165386915,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9947522234390763
+      },
+      {
+        "chunk": 12,
+        "wall_s": 1.4006125759333372,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9886677006588263
+      },
+      {
+        "chunk": 13,
+        "wall_s": 1.4152230359613895,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9989809665609808
+      },
+      {
+        "chunk": 14,
+        "wall_s": 1.4421511981636286,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.017989081056679
+      },
+      {
+        "chunk": 15,
+        "wall_s": 1.3785045184195042,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9730620130020029
+      },
+      {
+        "chunk": 16,
+        "wall_s": 1.4015443678945303,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9893254361608449
+      },
+      {
+        "chunk": 17,
+        "wall_s": 1.4147402942180634,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9986402076833388
+      },
+      {
+        "chunk": 18,
+        "wall_s": 1.4100705496966839,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9953439174329533
+      },
+      {
+        "chunk": 19,
+        "wall_s": 1.4077418595552444,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9937001361566431
+      },
+      {
+        "chunk": 20,
+        "wall_s": 1.4140918459743261,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.998182479511289
+      },
+      {
+        "chunk": 21,
+        "wall_s": 1.4060549065470695,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9925093457979314
+      },
+      {
+        "chunk": 22,
+        "wall_s": 1.3844779636710882,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9772785625913564
+      },
+      {
+        "chunk": 23,
+        "wall_s": 1.425066189840436,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0059290751814842
+      },
+      {
+        "chunk": 24,
+        "wall_s": 1.4114084225147963,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9962882982457385
+      },
+      {
+        "chunk": 25,
+        "wall_s": 1.3946512192487717,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 0.9844596841756035
+      },
+      {
+        "chunk": 26,
+        "wall_s": 1.4210397396236658,
+        "emitted_frames": 34,
+        "generated_frames": 34,
+        "budget_s": 1.4166666666666667,
+        "rtf": 1.0030868750284698
+      },
+      {
+        "chunk": 27,
+        "wall_s": 1.1449660807847977,
+        "emitted_frames": 39,
+        "generated_frames": 34,
+        "budget_s": 1.625,
+        "rtf": 0.7045945112521832
+      }
+    ],
+    "name": "long_2_v1",
+    "frames": 957,
+    "arm": "-",
+    "dump": false,
+    "ordinal": 22,
+    "sha256": "ceba6440786df3fc5872d07cd6472bb92c80283bdf2130bbc07ca88431679d4f",
+    "sha256_matches_first_957": true,
+    "worker_checks": [
+      {
+        "ordinal": 22,
+        "rank": 0,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      },
+      {
+        "ordinal": 22,
+        "rank": 1,
+        "mode": "-",
+        "commit_first": false,
+        "pool": {
+          "constructor_overlap_d2d": true,
+          "overlap_d2d": false,
+          "owns_session": true,
+          "d2d_stream": true
+        }
+      }
+    ]
+  }
+]

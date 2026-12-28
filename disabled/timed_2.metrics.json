@@ -1,0 +1,75 @@
+{
+  "ttff_s": 12.537058226764202,
+  "total_s": 49.18579378724098,
+  "video_s": 10.125,
+  "effective_fps": 4.940450916602576,
+  "rtf_total": 4.857856176517628,
+  "rtf_after_first_chunk": 4.208467241394462,
+  "steady_chunks": [
+    3,
+    4,
+    5
+  ],
+  "steady_chunk_s": 6.420176648845275,
+  "steady_rtf": 4.5318893991849,
+  "extra_startup_buffer_s": 28.14873556047678,
+  "chunks": [
+    {
+      "chunk": 0,
+      "wall_s": 12.537058226764202,
+      "emitted_frames": 34,
+      "generated_frames": 39,
+      "budget_s": 1.4166666666666667,
+      "rtf": 8.849688160068848
+    },
+    {
+      "chunk": 1,
+      "wall_s": 6.13916046358645,
+      "emitted_frames": 34,
+      "generated_frames": 34,
+      "budget_s": 1.4166666666666667,
+      "rtf": 4.333525033119846
+    },
+    {
+      "chunk": 2,
+      "wall_s": 6.344081487506628,
+      "emitted_frames": 34,
+      "generated_frames": 34,
+      "budget_s": 1.4166666666666667,
+      "rtf": 4.478175167651737
+    },
+    {
+      "chunk": 3,
+      "wall_s": 6.387594670057297,
+      "emitted_frames": 34,
+      "generated_frames": 34,
+      "budget_s": 1.4166666666666667,
+      "rtf": 4.508890355334562
+    },
+    {
+      "chunk": 4,
+      "wall_s": 6.449230482801795,
+      "emitted_frames": 34,
+      "generated_frames": 34,
+      "budget_s": 1.4166666666666667,
+      "rtf": 4.552397987860091
+    },
+    {
+      "chunk": 5,
+      "wall_s": 6.423704793676734,
+      "emitted_frames": 34,
+      "generated_frames": 34,
+      "budget_s": 1.4166666666666667,
+      "rtf": 4.534379854360047
+    },
+    {
+      "chunk": 6,
+      "wall_s": 4.9049636628478765,
+      "emitted_frames": 39,
+      "generated_frames": 34,
+      "budget_s": 1.625,
+      "rtf": 3.0184391771371546
+    }
+  ],
+  "sha256": "72831076e6570b3b84ac092d150ce1af7127961111b1d3f9c03eb2e56b7e6892"
+}

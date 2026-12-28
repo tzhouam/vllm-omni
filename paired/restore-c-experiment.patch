@@ -1,0 +1,779 @@
+diff --git a/recipes/TaoLiveAIGC/TaoMate-R1.md b/recipes/TaoLiveAIGC/TaoMate-R1.md
+index 013735f42..21681c422 100644
+--- a/recipes/TaoLiveAIGC/TaoMate-R1.md
++++ b/recipes/TaoLiveAIGC/TaoMate-R1.md
+@@ -169,9 +169,9 @@ the cache to avoid a configuration error at startup.
+ 
+ The [USP2 example](../../vllm_omni/deploy/taomate_r1_usp2_realtime.yaml)
+ targets 34 frames every 1.417 seconds at 24 fps. Measure it with your own
+-inputs. Every `model_config` option in this section is off by default in the
+-pipeline class, and the USP4 deployments do not set any of them. The example
+-enables all six, three in each table below.
++inputs. All `model_config` options in this section are disabled by default.
++The example enables the three in the first table and leaves the four in the
++second table unset.
+ 
+ | Key | Requirements | Behavior |
+ | --- | --- | --- |
+@@ -185,25 +185,26 @@ with 28 heads of width 128 and two bytes per element. The 34 GPU layers
+ therefore need 30.2 GiB and the 16 host layers need 14.2 GiB per rank, in
+ addition to staging. Larger inputs may fall back to recomputing the conditions.
+ 
+-The other three options are booleans under `model_config`. They act on
+-media-only forwards or cached warm chunks, so each needs the condition cache
+-to take effect.
++Four further opt-in flags build on that setup. Each is a boolean under
++`model_config` and acts on media-only forwards or cached warm chunks, so each
++needs the condition cache to take effect.
+ 
+ | Key | Requirements | Behavior |
+ | --- | --- | --- |
+ | `taomate_r1_condition_kv_overlap_d2d` | `taomate_r1_condition_kv_host_layers`. Startup fails without it. | Restore the cache layers held on the GPU on a second side stream, alongside the host layers' copies. Each layer waits for its own copy before reading its condition rows. |
+ | `taomate_r1_direct_fa3_output` | Media-only forwards whose media rows start the document. Writing in place also needs `taomate_r1_fa3` and an FA3 build that accepts an `out` buffer. | Allocate the attention output once and let FA3 write the media rows into it. Without in-place support the result is copied into that buffer. Other layouts and full forwards use the default output path. |
+ | `taomate_r1_direct_output_exchange` | Media-only forwards on NVIDIA CUDA with BF16 rows, Ulysses 2 or 4, equal row counts per rank and all heads on each rank in a count divisible by the Ulysses degree. | Send the attention output in sequence order with a single all-to-all. Full forwards and unsupported inputs use the original reverse all-to-all. |
++| `taomate_r1_commit_first` | `taomate_h3_decode_overlap` on CUDA and the condition cache. Startup logs a warning when either setting is missing, and the flag then has no effect. | On warm chunks whose clean-commit condition K/V are already stored, issue the clean-commit forward before launching the video and audio decodes. The chunk's history is published after the host has read both decodes and is rolled back if a decode fails. The cold chunk, the first warm chunk, the last chunk and uncached sessions keep the default order. |
+ 
+-`taomate_r1_direct_output_exchange` changes what the ranks send each other, so
+-every rank must use the same value. Every session start checks this, and a
+-mismatch fails on all ranks with
+-`workers disagree on taomate_r1_direct_output_exchange`. The other two flags
+-affect only a rank's own copies.
++`taomate_r1_direct_output_exchange` changes what the ranks send each other and
++`taomate_r1_commit_first` changes the order of their collectives. Every rank
++must use the same value for each. Every session start checks both, and a
++mismatch fails on all ranks with `workers disagree on <key>`. The other two
++flags affect only a rank's own copies.
+ 
+ Check the worker logs at INFO level for the actual QKV exchange path on full
+ and media-only forwards, the FA3 dispatcher and the four cache restores
+-(three denoise steps and the clean commit). Each of the three flags above logs
++(three denoise steps and the clean commit). Each of the four flags above logs
+ its path once per process:
+ 
+ - `condition K/V restore copies the device layers on a second stream`
+@@ -211,18 +212,22 @@ its path once per process:
+   `copy attention output`
+ - `output exchange path`, with `direct sequence-order exchange` or
+   `legacy reverse all-to-all`
++- `commit-first: issued the clean commit forward before the video/audio decode launch`
+ 
+-To assess one option, run the same two-GPU configuration twice and change only
+-that option, keeping the revision, hardware, references, prompt, seed and
+-frame count fixed. Setting a boolean to `false` or deleting its key disables
+-it. Removing `taomate_r1_condition_kv_host_layers` also requires removing
+-`taomate_r1_condition_kv_overlap_d2d`, since startup fails otherwise. Use
++To assess one flag, run the same two-GPU configuration twice and change only
++that flag, keeping the revision, hardware, references, prompt, seed and frame
++count fixed. Setting a flag to `false` or deleting its key disables it. Use
+ `taomate_h3_log_timings` for chunk times and `taomate_r1_dump_latents_dir` to
+-compare each chunk's final rows.
+-
+-For the two-GPU baseline without any option in this section, remove all six
+-keys and `kv_offload_config` and disable the condition cache. Check numerical
+-drift from FA3 separately from the row-count effects described above.
++compare each chunk's final rows. With `taomate_r1_commit_first` the logged
++commit and decode spans are measured from different points, so compare whole
++chunk times.
++
++For the baseline without any option in this section, remove all seven keys and
++`kv_offload_config` and disable the condition cache. Remove
++`taomate_r1_condition_kv_overlap_d2d` whenever
++`taomate_r1_condition_kv_host_layers` is removed, since startup fails
++otherwise. Check numerical drift from FA3 separately from the row-count
++effects described above.
+ 
+ ## Validation and limits
+ 
+diff --git a/tests/diffusion/models/taomate_r1/test_taomate_r1_cpu.py b/tests/diffusion/models/taomate_r1/test_taomate_r1_cpu.py
+index 6d626dbed..1d23bf4fc 100644
+--- a/tests/diffusion/models/taomate_r1/test_taomate_r1_cpu.py
++++ b/tests/diffusion/models/taomate_r1/test_taomate_r1_cpu.py
+@@ -1456,6 +1456,281 @@ def test_three_chunk_session_runs_banks_commits_and_release_euler(tmp_path, cond
+     assert torch.equal(dumps[0]["anchors"], session.anchors) and dumps[1]["anchors"] is None
+ 
+ 
++# ----------------------------------------------------------------------------
++# commit-first experiment (taomate_r1_commit_first)
++
++
++@pytest.mark.parametrize("enabled", [False, True])
++def test_commit_first_must_match_on_every_rank(monkeypatch, enabled) -> None:
++    from unittest.mock import Mock
++
++    pool = _segmented_state(capacity=64).segmented("main").cache
++    pipeline = _r1_pipeline(_r1_commit_first=enabled)
++    # Every rank agrees with this one: both votes run, exactly one passes.
++    vote = Mock(side_effect=bool)
++    monkeypatch.setattr(pool, "_agree_staging_allocation", vote)
++    pipeline._agree_commit_first(pool)
++    assert [call.args for call in vote.call_args_list] == [(enabled,), (not enabled,)]
++
++    # Another rank has the other setting: the all-rank minimum fails both votes.
++    vote = Mock(return_value=False)
++    monkeypatch.setattr(pool, "_agree_staging_allocation", vote)
++    with pytest.raises(RuntimeError, match="disagree on taomate_r1_commit_first"):
++        pipeline._agree_commit_first(pool)
++    assert vote.call_count == 2
++
++    # A pipeline without the attribute (older stubs) votes as disabled.
++    vote = Mock(side_effect=bool)
++    monkeypatch.setattr(pool, "_agree_staging_allocation", vote)
++    _r1_pipeline()._agree_commit_first(pool)
++    assert [call.args for call in vote.call_args_list] == [(False,), (True,)]
++
++
++class _MarkingTransformer(_FakeTransformer):
++    def __init__(self, pipeline, mark):
++        super().__init__(pipeline)
++        self.mark = mark
++
++    def forward(self, **kwargs):
++        self.mark(f"forward:{_STREAM_CONTEXT.get().mode.value}")
++        return super().forward(**kwargs)
++
++
++class _MarkingVideoDecoder(_FakeVideoDecoder):
++    def __init__(self, mark):
++        super().__init__()
++        self.mark = mark
++
++    def push_device(self, latents):
++        self.mark("push_device")
++        return super().push_device(latents)
++
++    def flush_device(self):
++        return self.flush()
++
++    def to_host(self, frames):
++        self.mark("to_host")
++        return frames
++
++
++class _MarkingAudioDecoder(_FakeAudioDecoder):
++    # The overlap path records the retained latents on the audio stream.
++    latents = torch.zeros(1)
++
++    def __init__(self, mark):
++        super().__init__()
++        self.mark = mark
++
++    def decode_range_device(self, s0, s1):
++        self.mark("audio_launch")
++        return torch.zeros((s1 - s0, 2))
++
++
++def _commit_first_case(monkeypatch, *, commit_first, cached=True, overlap=True):
++    """A four-chunk session (cold, storing warm, cached warm, final) over fake CUDA streams.
++
++    ``log`` receives ``(event, stream, committed history phases)`` for every
++    stream wait, forward, decode launch and host fetch; the tensors stay on the CPU.
++    """
++    from types import SimpleNamespace
++
++    from vllm_omni.diffusion.models.taomate_r1 import pipeline as r1
++    from vllm_omni.diffusion.models.taomate_r1.condition_kv import R1ConditionKVCache
++    from vllm_omni.diffusion.worker.utils import StepRequestState
++    from vllm_omni.inputs.data import OmniDiffusionSamplingParams
++
++    log: list[tuple[str, str, int]] = []
++    failing: set[str] = set()
++    holder: dict[str, r1._R1Session] = {}
++
++    def mark(event, where=None):
++        if event in failing:
++            raise RuntimeError(f"{event} failed")
++        log.append((event, active[-1].name if where is None else where, holder["session"].history.committed_phases))
++
++    class _Stream:
++        def __init__(self, name):
++            self.name = name
++
++        def wait_stream(self, other):
++            mark("wait", f"{self.name}<-{other.name}")
++
++    active = [_Stream("main")]
++
++    @contextmanager
++    def use(stream):
++        active.append(stream)
++        try:
++            yield
++        finally:
++            active.pop()
++
++    monkeypatch.setattr(torch.cuda, "current_stream", lambda device=None: active[-1])
++    monkeypatch.setattr(torch.cuda, "stream", use)
++    monkeypatch.setattr(torch.Tensor, "record_stream", lambda self, stream: None, raising=False)
++
++    plan, packed, reference_rows, canvas = _session_packed(text_len=5, refs=((2, 4),), frames=124)
++    assert [chunk.bank for chunk in plan.chunks] == ["cold", "warm", "warm", "warm"]
++    chunk_rows = max(c.video_latent_count * canvas.frame_rows + 2 * c.audio_latent_count for c in plan.chunks)
++    bound = _segmented_state(capacity=3 * chunk_rows + 12 * canvas.frame_rows)
++    pipeline = _r1_pipeline(
++        device=torch.device("cpu"),
++        _ar_diffusion_kv_state=bound,
++        _tm_log_timings=False,
++        _tm_output_rank=True,
++        _r1_commit_first=commit_first,
++    )
++    if overlap:
++        decode_stream, audio_stream = _Stream("decode"), _Stream("audio")
++        pipeline._decode_stream = lambda: decode_stream
++        pipeline._audio_decode_stream = lambda: audio_stream
++    transformer = _MarkingTransformer(pipeline, mark)
++    pipeline.transformer = transformer
++    pipeline._tm_lora_manager = _RecordingManager(pipeline)
++    session = r1._R1Session(
++        session_id="test",
++        canvas=canvas,
++        seed=9111,
++        plan=plan,
++        packed=packed,
++        reference_rows=reference_rows,
++        anchors=torch.randn(reference_rows, 96),
++        text_embeddings=torch.randn(5, 16),
++        cache=lambda: bound.segmented("main"),
++        video_decoder=_MarkingVideoDecoder(mark),
++        audio_decoder=_MarkingAudioDecoder(mark),
++    )
++    holder["session"] = session
++    pipeline._r1_sessions["test"] = session
++    if cached:
++        pipeline._r1_condition_kv = R1ConditionKVCache(
++            phases=4, num_layers=1, capacity_rows=64, heads=1, head_dim=2, dtype=torch.bfloat16, device="cpu"
++        )
++        session.condition_cached = pipeline._r1_condition_kv.claim("test", 5 + reference_rows)
++        assert session.condition_cached
++    state = StepRequestState(request_id="req", sampling=OmniDiffusionSamplingParams(num_frames=124), prompt="p")
++    state.chunk_num_steps, state.total_chunks, state.chunk_index = 3, plan.total_chunks, 0
++    state.step_index = state.step_in_chunk = 0
++    state.extra = {"taomate_session_id": "test"}
++    return SimpleNamespace(
++        pipeline=pipeline,
++        session=session,
++        state=state,
++        segmented=bound.segmented("main"),
++        transformer=transformer,
++        canvas=canvas,
++        log=log,
++        failing=failing,
++    )
++
++
++def _commit_first_chunk(case):
++    """Denoise the next chunk, then return its post_decode output and that call's events."""
++    case.pipeline.prepare_next_chunk(case.state)
++    for _ in range(3):
++        velocity = case.pipeline.denoise_step(None, states=[case.state])
++        case.pipeline.step_scheduler(case.state, velocity)
++    case.log.clear()
++    output = case.pipeline.post_decode(case.state)
++    return output, list(case.log)
++
++
++def _decode_first_events(committed: int, *, commits: bool = True) -> list[tuple[str, str, int]]:
++    """The original order: both decodes launch, then the commit forward publishes."""
++    after = committed + 1 if commits else committed
++    return [
++        ("wait", "decode<-main", committed),
++        ("push_device", "decode", committed),
++        ("wait", "audio<-main", committed),
++        ("audio_launch", "audio", committed),
++        *([("forward:clean_commit", "main", committed)] if commits else []),
++        ("to_host", "decode", after),
++        ("wait", "main<-decode", after),
++        ("wait", "main<-audio", after),
++    ]
++
++
++@pytest.mark.parametrize(("commit_first", "cached"), [(False, True), (True, True), (True, False)])
++def test_commit_first_reorders_only_the_cached_warm_commit(monkeypatch, commit_first, cached) -> None:
++    case = _commit_first_case(monkeypatch, commit_first=commit_first, cached=cached)
++    results = [_commit_first_chunk(case) for _ in range(4)]
++    selected = commit_first and cached
++    for index, (output, events) in enumerate(results):
++        facts = output.output["metadata"]["taomate_r1"]
++        if index == 2 and selected:
++            # Both streams wait for the latents before the commit forward is issued;
++            # the decodes launch after it without another wait on the main stream,
++            # and the history (2 phases) stays unpublished through the host fetches.
++            assert events == [
++                ("wait", "decode<-main", 2),
++                ("wait", "audio<-main", 2),
++                ("forward:clean_commit", "main", 2),
++                ("push_device", "decode", 2),
++                ("audio_launch", "audio", 2),
++                ("to_host", "decode", 2),
++                ("wait", "main<-decode", 2),
++                ("wait", "main<-audio", 2),
++            ]
++        else:
++            # Cold, the storing warm chunk, the final chunk and every chunk of a
++            # run without the flag or the cache keep the original order.
++            assert events == _decode_first_events(min(index, 3), commits=index < 3)
++        assert ("commit_launch_seconds" in facts) == (index == 2 and selected)
++        assert {"commit_seconds", "video_decode_seconds", "audio_decode_seconds"} <= set(facts)
++    assert [output.finished for output, _ in results] == [False, False, False, True]
++    assert case.session.history.committed_phases == 3 and not case.segmented.commit_active
++    modes = [(bank, mode) for bank, mode, _ in case.transformer.calls]
++    assert modes == (
++        [("cold", "noisy")] * 3
++        + [("cold", "clean_commit")]
++        + ([("warm", "noisy")] * 3 + [("warm", "clean_commit")]) * 2
++        + [("warm", "noisy")] * 3
++    )
++    # The same history whatever the order: chunk 0's video sink plus chunks 1 and 2.
++    committed = [m_len for _, mode, m_len in case.transformer.calls if mode == "clean_commit"]
++    assert case.segmented.history_tokens == 12 * case.canvas.frame_rows + committed[1] + committed[2]
++
++
++def test_commit_first_needs_the_decode_overlap(monkeypatch) -> None:
++    case = _commit_first_case(monkeypatch, commit_first=True, overlap=False)
++    for index in range(4):
++        output, events = _commit_first_chunk(case)
++        # Without a decode stream the eager order stays: commit, then decode, on one stream.
++        commit = [("forward:clean_commit", "main", index)] if index < 3 else []
++        published = min(index + 1, 3)
++        assert events == [*commit, ("push_device", "main", published), ("to_host", "main", published)]
++        assert "commit_launch_seconds" not in output.output["metadata"]["taomate_r1"]
++    assert case.session.history.committed_phases == 3 and not case.segmented.commit_active
++
++
++@pytest.mark.parametrize(
++    ("commit_first", "stage", "published"),
++    [
++        (True, "push_device", 2),
++        (True, "audio_launch", 2),
++        (True, "to_host", 2),
++        # The original order published the history before the host fetch.
++        (False, "to_host", 3),
++    ],
++)
++def test_commit_first_rolls_back_unpublished_history_when_a_decode_stage_fails(
++    monkeypatch, commit_first, stage, published
++) -> None:
++    case = _commit_first_case(monkeypatch, commit_first=commit_first)
++    for _ in range(2):
++        _commit_first_chunk(case)
++    history_tokens = case.segmented.history_tokens
++    case.failing.add(stage)
++    with pytest.raises(RuntimeError, match=f"{stage} failed"):
++        _commit_first_chunk(case)
++    # The commit forward ran; its pages are released unless they were already published.
++    assert ("forward:clean_commit", "main", 2) in case.log
++    assert case.session.history.committed_phases == published
++    assert not case.segmented.commit_active and case.session.history._pending is None
++    if published == 2:
++        assert case.segmented.history_tokens == history_tokens
++
++
+ def test_video_api_leaves_reference_resizing_to_the_pipeline() -> None:
+     from vllm_omni.diffusion.model_metadata import get_diffusion_model_metadata
+     from vllm_omni.model_extras.registry import should_preserve_reference_image_size
+diff --git a/vllm_omni/deploy/taomate_r1_usp2_realtime.yaml b/vllm_omni/deploy/taomate_r1_usp2_realtime.yaml
+index 4fd13c8b1..094712eb2 100644
+--- a/vllm_omni/deploy/taomate_r1_usp2_realtime.yaml
++++ b/vllm_omni/deploy/taomate_r1_usp2_realtime.yaml
+@@ -1,7 +1,5 @@
+ # Experimental USP2 setup. Validate memory use, output quality and throughput
+-# against an identical two-GPU run with the cache, QKV packing and FA3 off, and
+-# with the opt-in two-GPU path below (taomate_r1_condition_kv_overlap_d2d,
+-# taomate_r1_direct_fa3_output, taomate_r1_direct_output_exchange) off.
++# against an identical two-GPU run with the cache, QKV packing and FA3 off.
+ # Remove kv_offload_config and taomate_r1_condition_kv_host_layers for that run.
+ #
+ # TaoMate-R1 streaming: MiniMax-H3 Ref2VA + opening/continuation LoRA banks.
+@@ -76,11 +74,6 @@ stages:
+       # Opt-in attention paths (default false).
+       taomate_r1_fa3: true
+       taomate_r1_pack_qkv: true
+-      # Opt-in two-GPU path (default false). The D2D overlap requires
+-      # taomate_r1_condition_kv_host_layers.
+-      taomate_r1_condition_kv_overlap_d2d: true
+-      taomate_r1_direct_fa3_output: true
+-      taomate_r1_direct_output_exchange: true
+       taomate_h3_decode_overlap: true
+       taomate_h3_vae_decoder_tile_overlap_min: 32
+       # The reference encoder produces mixed tile sizes, so keep global stacking off.
+diff --git a/vllm_omni/diffusion/models/taomate_r1/pipeline.py b/vllm_omni/diffusion/models/taomate_r1/pipeline.py
+index 9ac0180a3..02e096811 100644
+--- a/vllm_omni/diffusion/models/taomate_r1/pipeline.py
++++ b/vllm_omni/diffusion/models/taomate_r1/pipeline.py
+@@ -448,6 +448,16 @@ class TaoMateR1Pipeline(TaoMateH3Pipeline):
+         # Changes the attention output exchange of the media-only forwards; every
+         # rank must set it alike (checked at session admission).
+         self._r1_direct_output_exchange = bool(model_config.get("taomate_r1_direct_output_exchange", False))
++        # Opt-in experiment: on cached warm chunks, issue the clean commit forward
++        # before the overlapped video/audio decode launch (see post_decode). It
++        # reorders the ranks' collectives; every rank must set it alike (checked
++        # at session admission).
++        self._r1_commit_first = bool(model_config.get("taomate_r1_commit_first", False))
++        if self._r1_commit_first and not (self._tm_decode_overlap and self._r1_condition_kv_enabled):
++            logger.warning(
++                "taomate_r1_commit_first has no effect without taomate_h3_decode_overlap and "
++                "taomate_r1_condition_kv_cache"
++            )
+         self._r1_warmup_chunks = int(model_config.get("taomate_r1_warmup_chunks", 3))
+         if self._r1_warmup_chunks < 1:
+             raise ValueError("taomate_r1_warmup_chunks must be at least 1")
+@@ -588,13 +598,25 @@ class TaoMateR1Pipeline(TaoMateH3Pipeline):
+         would corrupt or hang the exchange. Both votes always run: every rank
+         issues the same two collectives whatever its own setting.
+         """
+-        enabled = getattr(self, "_r1_direct_output_exchange", False)
+-        all_enabled = pool.agree_segmented_allocation(enabled)
++        self._agree_rank_switch(
++            pool, "taomate_r1_direct_output_exchange", getattr(self, "_r1_direct_output_exchange", False)
++        )
++
++    def _agree_commit_first(self, pool: Any) -> None:
++        """Fail on every rank unless all ranks set ``taomate_r1_commit_first`` alike.
++
++        The switch moves the clean commit forward ahead of the video decode, so
++        a mixed setting would issue the two stages' collectives in different
++        orders. Both votes always run, whatever the rank's own setting.
++        """
++        self._agree_rank_switch(pool, "taomate_r1_commit_first", getattr(self, "_r1_commit_first", False))
++
++    @staticmethod
++    def _agree_rank_switch(pool: Any, name: str, enabled: bool) -> None:
++        all_enabled = pool.agree_segmented_allocation(bool(enabled))
+         all_disabled = pool.agree_segmented_allocation(not enabled)
+         if all_enabled == all_disabled:
+-            raise RuntimeError(
+-                "TaoMate-R1 workers disagree on taomate_r1_direct_output_exchange; set it alike on every rank"
+-            )
++            raise RuntimeError(f"TaoMate-R1 workers disagree on {name}; set it alike on every rank")
+ 
+     def _claim_condition_kv(self, session_id: str, condition_rows: int) -> bool:
+         if not self._r1_condition_kv_enabled:
+@@ -794,6 +816,7 @@ class TaoMateR1Pipeline(TaoMateH3Pipeline):
+             bound.reset()
+         self._reserve_condition_staging(self._bound_segmented_cache(session_id), text_len + reference_rows)
+         self._agree_direct_output_exchange(self._bound_segmented_cache(session_id).cache)
++        self._agree_commit_first(self._bound_segmented_cache(session_id).cache)
+         condition_cached = self._claim_condition_kv(session_id, text_len + reference_rows)
+         session = _R1Session(
+             session_id=session_id,
+@@ -869,6 +892,88 @@ class TaoMateR1Pipeline(TaoMateH3Pipeline):
+         state.step_index = 0
+         state.step_in_chunk = 0
+ 
++    def _chunk_condition_kv(self, session: _R1Session, chunk_state: _ChunkState) -> R1ConditionKVCache | None:
++        """The condition K/V cache when this session holds it and the chunk runs the warm bank."""
++        condition_kv = self._r1_condition_kv
++        if not session.condition_cached or chunk_state.chunk.bank != "warm":
++            return None
++        if condition_kv is not None and not condition_kv.owns(session.session_id):
++            return None
++        return condition_kv
++
++    def _commit_first_selected(
++        self,
++        session: _R1Session,
++        chunk_state: _ChunkState,
++        *,
++        decode_stream: Any,
++        clean_commit: bool,
++        final_chunk: bool,
++    ) -> bool:
++        """Whether this chunk issues its clean commit forward before the decode launch.
++
++        Only with ``taomate_r1_commit_first``, an active CUDA decode stream and a
++        committing warm chunk whose clean phase is already stored (a media-only
++        commit forward). The flag is agreed at admission and the rest follows
++        the session's chunk sequence, so every rank selects the same order.
++        """
++        if not getattr(self, "_r1_commit_first", False):
++            return False
++        if decode_stream is None or not clean_commit or final_chunk:
++            return False
++        condition_kv = self._chunk_condition_kv(session, chunk_state)
++        return condition_kv is not None and condition_kv.ready(session.session_id, _COMMIT_PHASE)
++
++    def _launch_decodes(
++        self,
++        session: _R1Session,
++        latent: torch.Tensor,
++        *,
++        final_chunk: bool,
++        decode_stream: Any,
++        audio_stream: Any = None,
++        wait_main: bool = True,
++    ) -> tuple[int, Any, Any, torch.Tensor | None, float]:
++        """Queue the video decode and, on the output rank, the audio decode on their streams.
++
++        Returns ``(frame_start, frames_device, audio_stream, audio_device, audio_started)``.
++        With ``wait_main=False`` the caller already made both streams wait for the
++        main stream (passing the output rank's ``audio_stream``): work issued on
++        the main stream since then does not delay the decodes.
++        """
++        if wait_main:
++            decode_stream.wait_stream(torch.cuda.current_stream(self.device))
++        with torch.cuda.stream(decode_stream):
++            latent.record_stream(decode_stream)
++            frame_start, frames_device = session.video_decoder.push_device(latent)
++            if final_chunk:
++                flush_start, flushed = session.video_decoder.flush_device()
++                if flushed is not None:
++                    if frames_device is None:
++                        frames_device = flushed
++                        frame_start = flush_start
++                    elif isinstance(frames_device, torch.Tensor):
++                        frames_device = torch.cat((frames_device, flushed), dim=0)
++                    else:
++                        frames_device = np.concatenate((frames_device, flushed), axis=0)
++        audio_device: torch.Tensor | None = None
++        audio_started = 0.0
++        if self._tm_output_rank:
++            frame_count = 0 if frames_device is None else int(frames_device.shape[0])
++            if wait_main:
++                audio_stream = self._audio_decode_stream()
++                audio_stream.wait_stream(torch.cuda.current_stream(self.device))
++            audio_started = time.perf_counter()
++            # decode_range_device may rebind audio_decoder.latents to a copy
++            # allocated on this stream; the next append (main stream) stays
++            # behind the wait_stream after the fetch in post_decode.
++            with torch.cuda.stream(audio_stream):
++                session.audio_decoder.latents.record_stream(audio_stream)
++                audio_device = session.audio_decoder.decode_range_device(
++                    samples_at_frame(frame_start), samples_at_frame(frame_start + frame_count)
++                )
++        return frame_start, frames_device, audio_stream, audio_device, audio_started
++
+     def _forward(
+         self,
+         session: _R1Session,
+@@ -887,11 +992,7 @@ class TaoMateR1Pipeline(TaoMateH3Pipeline):
+         the media rows only; otherwise the full document runs and, on a warm
+         chunk, its condition K/V are stored for the phase.
+         """
+-        condition_kv = self._r1_condition_kv
+-        if not session.condition_cached or chunk_state.chunk.bank != "warm":
+-            condition_kv = None
+-        elif condition_kv is not None and not condition_kv.owns(session.session_id):
+-            condition_kv = None
++        condition_kv = self._chunk_condition_kv(session, chunk_state)
+         restore = condition_kv is not None and condition_kv.ready(session.session_id, phase)
+         if restore:
+             assert condition_kv is not None
+@@ -1035,48 +1136,49 @@ class TaoMateR1Pipeline(TaoMateH3Pipeline):
+             minimax_h3_unpack_audio_tokens(audio_rows, audio_t=int(audio_rows.shape[0]), audio_channel=2)
+         )
+         decode_stream = self._decode_stream()
++        commit_first = self._commit_first_selected(
++            session, chunk_state, decode_stream=decode_stream, clean_commit=clean_commit, final_chunk=final_chunk
++        )
+         decode_started = time.perf_counter()
+         frames_device: Any = None
+         frame_start = 0
+         audio_stream: Any = None
+         audio_device: torch.Tensor | None = None
+         audio_started = 0.0
+-        if decode_stream is not None:
+-            # Queue the decode first, on its own stream: it waits for the clean
+-            # latents and then runs alongside the launch-bound commit forward.
+-            decode_stream.wait_stream(torch.cuda.current_stream(self.device))
+-            with torch.cuda.stream(decode_stream):
+-                latent.record_stream(decode_stream)
+-                frame_start, frames_device = session.video_decoder.push_device(latent)
+-                if final_chunk:
+-                    flush_start, flushed = session.video_decoder.flush_device()
+-                    if flushed is not None:
+-                        if frames_device is None:
+-                            frames_device = flushed
+-                            frame_start = flush_start
+-                        elif isinstance(frames_device, torch.Tensor):
+-                            frames_device = torch.cat((frames_device, flushed), dim=0)
+-                        else:
+-                            frames_device = np.concatenate((frames_device, flushed), axis=0)
++        main_stream: Any = None
++        if commit_first:
++            # Experiment (taomate_r1_commit_first): the decode streams wait for
++            # the clean latents now, but the decodes are launched after the
++            # commit forward below. The host issues that forward first and the
++            # device runs its queued kernels alongside the decode launch.
++            main_stream = torch.cuda.current_stream(self.device)
++            decode_stream.wait_stream(main_stream)
+             if self._tm_output_rank:
+-                frame_count = 0 if frames_device is None else int(frames_device.shape[0])
+                 audio_stream = self._audio_decode_stream()
+-                audio_stream.wait_stream(torch.cuda.current_stream(self.device))
+-                audio_started = time.perf_counter()
+-                # decode_range_device may rebind audio_decoder.latents to a copy
+-                # allocated on this stream; the next append (main stream) stays
+-                # behind the wait_stream after the fetch below.
+-                with torch.cuda.stream(audio_stream):
+-                    session.audio_decoder.latents.record_stream(audio_stream)
+-                    audio_device = session.audio_decoder.decode_range_device(
+-                        samples_at_frame(frame_start), samples_at_frame(frame_start + frame_count)
+-                    )
++                audio_stream.wait_stream(main_stream)
++        elif decode_stream is not None:
++            # Queue the decode first, on its own stream: it waits for the clean
++            # latents and then runs alongside the launch-bound commit forward.
++            frame_start, frames_device, audio_stream, audio_device, audio_started = self._launch_decodes(
++                session, latent, final_chunk=final_chunk, decode_stream=decode_stream
++            )
+ 
+         commit_started = time.perf_counter()
+-        if clean_commit:
+-            # Sigma-zero forward with this chunk's bank: its clean K/V become history.
+-            session.history.begin_commit(audio_tokens=int(audio_rows.shape[0]), video_tokens=int(video_rows.shape[0]))
+-            try:
++        commit_seconds: float | None = None
++        commit_events: tuple[Any, Any] | None = None
++        # True while this chunk's history pages are reserved but not published.
++        commit_open = False
++        try:
++            if clean_commit:
++                # Sigma-zero forward with this chunk's bank: its clean K/V become history.
++                session.history.begin_commit(
++                    audio_tokens=int(audio_rows.shape[0]), video_tokens=int(video_rows.shape[0])
++                )
++                commit_open = True
++                if commit_first and self._tm_log_timings:
++                    # Device-side span of the forward, read after the host fetches below.
++                    commit_events = (torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True))
++                    commit_events[0].record(main_stream)
+                 self._forward(
+                     session,
+                     chunk_state,
+@@ -1087,55 +1189,91 @@ class TaoMateR1Pipeline(TaoMateH3Pipeline):
+                     mode=StreamMode.CLEAN_COMMIT,
+                     phase=_COMMIT_PHASE,
+                 )
+-                session.history.commit()
+-            except BaseException:
+-                session.history.rollback()
+-                raise
+-            if self._tm_log_timings and video_rows.is_cuda:
+-                # Main stream only: the overlapped decode keeps running.
+-                torch.cuda.current_stream(self.device).synchronize()
+-        chunk_state.timings["commit"] = time.perf_counter() - commit_started
+-
+-        if decode_stream is None:
+-            decode_started = time.perf_counter()
+-            frame_start, frames_device = session.video_decoder.push_device(latent)
+-        # The decode runs on the device; build the next chunk's layout on the host meanwhile.
+-        ahead_started = time.perf_counter()
+-        session.prepare_ahead(completed_index=chunk.index)
+-        chunk_state.timings["prepare_ahead"] = time.perf_counter() - ahead_started
+-        if decode_stream is not None:
+-            with torch.cuda.stream(decode_stream):
++                if commit_first:
++                    if commit_events is not None:
++                        commit_events[1].record(main_stream)
++                    # Host launch time of the forward; the device may still run it.
++                    commit_seconds = time.perf_counter() - commit_started
++                    chunk_state.timings["commit_launch"] = commit_seconds
++                    # The streams already waited for the latents: no second wait
++                    # on the main stream, which now holds the commit forward.
++                    decode_started = time.perf_counter()
++                    frame_start, frames_device, audio_stream, audio_device, audio_started = self._launch_decodes(
++                        session,
++                        latent,
++                        final_chunk=final_chunk,
++                        decode_stream=decode_stream,
++                        audio_stream=audio_stream,
++                        wait_main=False,
++                    )
++                    # Once per process; the message never varies with the session.
++                    logger.info_once(
++                        "TaoMate-R1 commit-first: issued the clean commit forward before the "
++                        "video/audio decode launch (taomate_r1_commit_first)"
++                    )
++                    # The history stays unpublished until the host has read both decodes.
++                else:
++                    session.history.commit()
++                    commit_open = False
++                    if self._tm_log_timings and video_rows.is_cuda:
++                        # Main stream only: the overlapped decode keeps running.
++                        torch.cuda.current_stream(self.device).synchronize()
++            chunk_state.timings["commit"] = (
++                time.perf_counter() - commit_started if commit_seconds is None else commit_seconds
++            )
++
++            if decode_stream is None:
++                decode_started = time.perf_counter()
++                frame_start, frames_device = session.video_decoder.push_device(latent)
++            # The decode runs on the device; build the next chunk's layout on the host meanwhile.
++            ahead_started = time.perf_counter()
++            session.prepare_ahead(completed_index=chunk.index)
++            chunk_state.timings["prepare_ahead"] = time.perf_counter() - ahead_started
++            if decode_stream is not None:
++                with torch.cuda.stream(decode_stream):
++                    frames = session.video_decoder.to_host(frames_device)
++                # Later work on the main stream may reuse the decoder's buffers.
++                torch.cuda.current_stream(self.device).wait_stream(decode_stream)
++            else:
+                 frames = session.video_decoder.to_host(frames_device)
+-            # Later work on the main stream may reuse the decoder's buffers.
+-            torch.cuda.current_stream(self.device).wait_stream(decode_stream)
+-        else:
+-            frames = session.video_decoder.to_host(frames_device)
+-            if final_chunk:
+-                flush_start, flushed = session.video_decoder.flush()
+-                if flushed is not None:
+-                    if frames is None:
+-                        frames, frame_start = flushed, flush_start
+-                    else:
+-                        frames = np.concatenate((frames, flushed), axis=0)
+-        chunk_state.timings["video_decode"] = time.perf_counter() - decode_started
+-        num_frames = 0 if frames is None else int(frames.shape[0])
+-        if audio_stream is None:
+-            audio_started = time.perf_counter()
+-        if self._tm_output_rank:
++                if final_chunk:
++                    flush_start, flushed = session.video_decoder.flush()
++                    if flushed is not None:
++                        if frames is None:
++                            frames, frame_start = flushed, flush_start
++                        else:
++                            frames = np.concatenate((frames, flushed), axis=0)
++            chunk_state.timings["video_decode"] = time.perf_counter() - decode_started
++            num_frames = 0 if frames is None else int(frames.shape[0])
+             if audio_stream is None:
+-                audio = session.audio_decoder.decode_range(
+-                    samples_at_frame(frame_start), samples_at_frame(frame_start + num_frames)
+-                )
++                audio_started = time.perf_counter()
++            if self._tm_output_rank:
++                if audio_stream is None:
++                    audio = session.audio_decoder.decode_range(
++                        samples_at_frame(frame_start), samples_at_frame(frame_start + num_frames)
++                    )
++                else:
++                    assert audio_device is not None
++                    with torch.cuda.stream(audio_stream):
++                        audio = audio_device.cpu().numpy()
++                    torch.cuda.current_stream(self.device).wait_stream(audio_stream)
+             else:
+-                assert audio_device is not None
+-                with torch.cuda.stream(audio_stream):
+-                    audio = audio_device.cpu().numpy()
+-                torch.cuda.current_stream(self.device).wait_stream(audio_stream)
+-        else:
+-            # The executor returns rank 0's output; peers keep the timeline but skip the waveform decode.
+-            session.audio_decoder.skip_range(samples_at_frame(frame_start + num_frames))
+-            audio = np.zeros((0, 2), dtype=np.float32)
+-        chunk_state.timings["audio_decode"] = time.perf_counter() - audio_started
++                # The executor returns rank 0's output; peers keep the timeline but skip the waveform decode.
++                session.audio_decoder.skip_range(samples_at_frame(frame_start + num_frames))
++                audio = np.zeros((0, 2), dtype=np.float32)
++            chunk_state.timings["audio_decode"] = time.perf_counter() - audio_started
++            if commit_open:
++                # Commit-first: publish once the decodes launched and the host read them.
++                session.history.commit()
++                commit_open = False
++        except BaseException:
++            if commit_open:
++                session.history.rollback()
++            raise
++        if commit_events is not None:
++            # Timing logs only: the fetches above already drained the decode.
++            commit_events[1].synchronize()
++            chunk_state.timings["commit"] = commit_events[0].elapsed_time(commit_events[1]) / 1000.0
+         if self._r1_dump_latents_dir is not None and self._tm_output_rank:
+             target = self._r1_dump_latents_dir / session.session_id
+             target.mkdir(parents=True, exist_ok=True)

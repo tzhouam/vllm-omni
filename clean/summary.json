@@ -1,0 +1,110 @@
+{
+  "performance": {
+    "243": {
+      "sessions": 2,
+      "scheduled_sessions": 2,
+      "session_names": [
+        "timed_1",
+        "timed_2"
+      ],
+      "steady_chunk_indices": [
+        3,
+        5
+      ],
+      "steady_samples": 6,
+      "steady_emitted_frames": 204,
+      "steady_elapsed_s": 8.3041702657938,
+      "steady_fps": 24.56597028607524,
+      "steady_mean_interval_s": 1.3840283776323001,
+      "steady_worst_interval_s": 1.3916981983929873,
+      "steady_worst_interval_session": "timed_2",
+      "steady_worst_interval_chunk": 5,
+      "steady_intervals_over_34_24_s": 0,
+      "steady_max_lateness_ms": -24.96846827367949,
+      "steady_max_cumulative_delay_ms": 0.0,
+      "steady_max_cumulative_delay_session": "timed_2",
+      "steady_max_cumulative_delay_chunk": 3,
+      "median_ttff_s": 11.640855560079217,
+      "median_extra_initial_buffer_s": 3.3360181789224344,
+      "median_total_s": 23.011127861216664,
+      "per_session_steady_mean_s": [
+        1.3848420698195696,
+        1.3832146854450305
+      ],
+      "per_session_steady_max_cumulative_delay_ms": [
+        0.0,
+        0.0
+      ]
+    },
+    "957": {
+      "sessions": 2,
+      "scheduled_sessions": 2,
+      "session_names": [
+        "long_1",
+        "long_2"
+      ],
+      "steady_chunk_indices": [
+        3,
+        26
+      ],
+      "steady_samples": 48,
+      "steady_emitted_frames": 1632,
+      "steady_elapsed_s": 66.7139866296202,
+      "steady_fps": 24.462636434252783,
+      "steady_mean_interval_s": 1.3898747214504208,
+      "steady_worst_interval_s": 1.4505691174417734,
+      "steady_worst_interval_session": "long_1",
+      "steady_worst_interval_chunk": 6,
+      "steady_intervals_over_34_24_s": 3,
+      "steady_max_lateness_ms": 33.90245077510667,
+      "steady_max_cumulative_delay_ms": 0.0,
+      "steady_max_cumulative_delay_session": "long_2",
+      "steady_max_cumulative_delay_chunk": 3,
+      "median_ttff_s": 12.565120506100357,
+      "median_extra_initial_buffer_s": 3.320081665491064,
+      "median_total_s": 53.1472461828962,
+      "per_session_steady_mean_s": [
+        1.390482997521758,
+        1.3892664453790833
+      ],
+      "per_session_steady_max_cumulative_delay_ms": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "observed": {
+    "d2d_stream": true,
+    "fa3": true,
+    "fa3_unavailable": false,
+    "pack_direct_staged": true,
+    "pack_direct_full": true,
+    "pack_fallback": false,
+    "fa3_direct_output": true,
+    "fa3_output_copy": false,
+    "output_exchange_direct": true,
+    "output_exchange_legacy": false,
+    "commit_first": false,
+    "restore_step_0": true,
+    "restore_step_1": true,
+    "restore_step_2": true,
+    "restore_clean_commit": true,
+    "cache_capacity_fallback": false
+  },
+  "job_exit": 0,
+  "dense_probe_exit": 0,
+  "sha256_references": [
+    "82e1ec8b8fafe210a703e43f4cd493df339515e3fe41199bdbe8360d6b110953",
+    "a01a411d3e4ef99f2cd961c953ec61444e75f28d5423c3ff5ff0f58f5961150a"
+  ],
+  "post_load_process_gib": [
+    128.4,
+    128.55
+  ],
+  "missing": [],
+  "unexpected": [],
+  "mp4_unique": {
+    "243": 1,
+    "957": 1
+  }
+}
