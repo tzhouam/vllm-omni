@@ -1,0 +1,16 @@
+{
+  "baseline": "check_v1",
+  "sha256": "dc056fa92d23fa8f59147cc5b21352214c3a3a43c312d2f4ed886b5a3b2e4df2",
+  "matched": [
+    "check_dfx"
+  ],
+  "chunks": [
+    "chunk_000.pt",
+    "chunk_001.pt",
+    "chunk_002.pt",
+    "chunk_003.pt",
+    "chunk_004.pt",
+    "chunk_005.pt",
+    "chunk_006.pt"
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "mismatches": [],
+  "rows": [
+    {
+      "name": "check_v1",
+      "arm": "-",
+      "rank": 0,
+      "tensor": "text_embeddings",
+      "probed": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ],
+        "source_dtype": "torch.bfloat16"
+      },
+      "dumped": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    },
+    {
+      "name": "check_v1",
+      "arm": "-",
+      "rank": 1,
+      "tensor": "text_embeddings",
+      "probed": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ],
+        "source_dtype": "torch.bfloat16"
+      },
+      "dumped": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    },
+    {
+      "name": "check_v1",
+      "arm": "-",
+      "rank": 0,
+      "tensor": "anchors",
+      "probed": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ],
+        "source_dtype": "torch.float32"
+      },
+      "dumped": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    },
+    {
+      "name": "check_v1",
+      "arm": "-",
+      "rank": 1,
+      "tensor": "anchors",
+      "probed": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ],
+        "source_dtype": "torch.float32"
+      },
+      "dumped": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    },
+    {
+      "name": "check_dfx",
+      "arm": "DFX",
+      "rank": 0,
+      "tensor": "text_embeddings",
+      "probed": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ],
+        "source_dtype": "torch.bfloat16"
+      },
+      "dumped": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    },
+    {
+      "name": "check_dfx",
+      "arm": "DFX",
+      "rank": 1,
+      "tensor": "text_embeddings",
+      "probed": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ],
+        "source_dtype": "torch.bfloat16"
+      },
+      "dumped": {
+        "sha256": "bcf75f743ccf32ef5a9e14de7a5883afccdcba301e83f558f47723b72f97fd6a",
+        "shape": [
+          8229,
+          5120
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    },
+    {
+      "name": "check_dfx",
+      "arm": "DFX",
+      "rank": 0,
+      "tensor": "anchors",
+      "probed": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ],
+        "source_dtype": "torch.float32"
+      },
+      "dumped": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    },
+    {
+      "name": "check_dfx",
+      "arm": "DFX",
+      "rank": 1,
+      "tensor": "anchors",
+      "probed": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ],
+        "source_dtype": "torch.float32"
+      },
+      "dumped": {
+        "sha256": "7c3941562cd59f904a1c386f87427d8a22d71db61372791cea4c63e53fe73a11",
+        "shape": [
+          8192,
+          96
+        ]
+      },
+      "matches_dump": true,
+      "matches_baseline_probe": true
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "workload": {
+    "fps": 24,
+    "chunk_frames": {
+      "243": "[34]*6+[39]",
+      "957": "[34]*27+[39]"
+    }
+  },
+  "rules": {
+    "scored": "short_* and long_* requests of pairs.json; smoke, prime and check_* never count",
+    "interval": "client wall time between media chunk arrivals",
+    "steady": "chunk indices 3:-1 of each session",
+    "deadline_s": 1.4166666666666667,
+    "steady_fps": "sum of steady emitted frames / sum of steady intervals, over the group"
+  },
+  "partial": false,
+  "sessions": {
+    "scheduled": 8,
+    "with_metrics": 8,
+    "missing": [],
+    "extra": [],
+    "scored_scheduled": 4,
+    "scored_usable": 4
+  },
+  "controls_ok": true,
+  "parity": {
+    "present": true,
+    "baseline": "check_v1",
+    "matched": [
+      "check_dfx"
+    ],
+    "latent_chunks": 7,
+    "ok": true
+  },
+  "condition_probe": {
+    "present": true,
+    "comparisons": 8,
+    "ok": true
+  },
+  "sha256": {
+    "243": {
+      "sessions": 4,
+      "distinct": 1,
+      "reference": "check_v1",
+      "sha256": "dc056fa92d23fa8f59147cc5b21352214c3a3a43c312d2f4ed886b5a3b2e4df2",
+      "conflicts": []
+    },
+    "957": {
+      "sessions": 2,
+      "distinct": 1,
+      "reference": "long_1_v1",
+      "sha256": "f2753b12f05b528bb72b16a00c26b7e58c954db7fddab27d189d287c4027bcb3",
+      "conflicts": []
+    }
+  },
+  "hash_report_mismatches": [],
+  "log_markers": {
+    "d2d_stream": true,
+    "fa3": true,
+    "fa3_unavailable": false,
+    "pack_direct_staged": true,
+    "pack_direct_full": true,
+    "pack_fallback": false,
+    "fa3_direct_output": true,
+    "fa3_output_copy": false,
+    "output_exchange_direct": true,
+    "output_exchange_legacy": false,
+    "commit_first": false,
+    "restore_step_0": true,
+    "restore_step_1": true,
+    "restore_step_2": true,
+    "restore_clean_commit": true,
+    "cache_capacity_fallback": false
+  },
+  "performance": {
+    "243": {
+      "V1": {
+        "sessions": 1,
+        "scheduled_sessions": 1,
+        "session_names": [
+          "short_1_v1"
+        ],
+        "steady_chunk_indices": [
+          3,
+          5
+        ],
+        "steady_samples": 3,
+        "steady_emitted_frames": 102,
+        "steady_elapsed_s": 4.173120182007551,
+        "steady_fps": 24.44214294133536,
+        "steady_mean_interval_s": 1.3910400606691837,
+        "steady_worst_interval_s": 1.406024381518364,
+        "steady_worst_interval_session": "short_1_v1",
+        "steady_worst_interval_chunk": 5,
+        "steady_intervals_over_34_24_s": 0,
+        "steady_max_lateness_ms": -10.642285148302788,
+        "steady_max_cumulative_delay_ms": 0.0,
+        "steady_max_cumulative_delay_session": "short_1_v1",
+        "steady_max_cumulative_delay_chunk": 3,
+        "median_ttff_s": 11.534660844132304,
+        "median_extra_initial_buffer_s": 3.2948194177200394,
+        "median_total_s": 22.898860853165388,
+        "per_session_steady_mean_s": [
+          1.3910400606691837
+        ],
+        "per_session_steady_max_cumulative_delay_ms": [
+          0.0
+        ]
+      },
+      "DFX": {
+        "sessions": 1,
+        "scheduled_sessions": 1,
+        "session_names": [
+          "short_1_dfx"
+        ],
+        "steady_chunk_indices": [
+          3,
+          5
+        ],
+        "steady_samples": 3,
+        "steady_emitted_frames": 102,
+        "steady_elapsed_s": 4.12023732252419,
+        "steady_fps": 24.75585555288148,
+        "steady_mean_interval_s": 1.3734124408413966,
+        "steady_worst_interval_s": 1.3826590217649937,
+        "steady_worst_interval_session": "short_1_dfx",
+        "steady_worst_interval_chunk": 5,
+        "steady_intervals_over_34_24_s": 0,
+        "steady_max_lateness_ms": -34.007644901673075,
+        "steady_max_cumulative_delay_ms": 0.0,
+        "steady_max_cumulative_delay_session": "short_1_dfx",
+        "steady_max_cumulative_delay_chunk": 3,
+        "median_ttff_s": 13.167393619194627,
+        "median_extra_initial_buffer_s": 3.2958611243714886,
+        "median_total_s": 24.435257267206907,
+        "per_session_steady_mean_s": [
+          1.3734124408413966
+        ],
+        "per_session_steady_max_cumulative_delay_ms": [
+          0.0
+        ]
+      }
+    },
+    "957": {
+      "V1": {
+        "sessions": 1,
+        "scheduled_sessions": 1,
+        "session_names": [
+          "long_1_v1"
+        ],
+        "steady_chunk_indices": [
+          3,
+          26
+        ],
+        "steady_samples": 24,
+        "steady_emitted_frames": 816,
+        "steady_elapsed_s": 33.47642436437309,
+        "steady_fps": 24.37536312475531,
+        "steady_mean_interval_s": 1.394851015182212,
+        "steady_worst_interval_s": 1.4258777927607298,
+        "steady_worst_interval_session": "long_1_v1",
+        "steady_worst_interval_chunk": 26,
+        "steady_intervals_over_34_24_s": 1,
+        "steady_max_lateness_ms": 9.211126094063049,
+        "steady_max_cumulative_delay_ms": 0.0,
+        "steady_max_cumulative_delay_session": "long_1_v1",
+        "steady_max_cumulative_delay_chunk": 3,
+        "median_ttff_s": 12.470310674980283,
+        "median_extra_initial_buffer_s": 3.3085789674272137,
+        "median_total_s": 53.1765130199492,
+        "per_session_steady_mean_s": [
+          1.394851015182212
+        ],
+        "per_session_steady_max_cumulative_delay_ms": [
+          0.0
+        ]
+      },
+      "DFX": {
+        "sessions": 1,
+        "scheduled_sessions": 1,
+        "session_names": [
+          "long_1_dfx"
+        ],
+        "steady_chunk_indices": [
+          3,
+          26
+        ],
+        "steady_samples": 24,
+        "steady_emitted_frames": 816,
+        "steady_elapsed_s": 33.20311462506652,
+        "steady_fps": 24.57600767923034,
+        "steady_mean_interval_s": 1.3834631093777716,
+        "steady_worst_interval_s": 1.41498071141541,
+        "steady_worst_interval_session": "long_1_dfx",
+        "steady_worst_interval_chunk": 19,
+        "steady_intervals_over_34_24_s": 0,
+        "steady_max_lateness_ms": -1.6859552512566989,
+        "steady_max_cumulative_delay_ms": 0.0,
+        "steady_max_cumulative_delay_session": "long_1_dfx",
+        "steady_max_cumulative_delay_chunk": 3,
+        "median_ttff_s": 12.709573859348893,
+        "median_extra_initial_buffer_s": 3.2528152962525683,
+        "median_total_s": 53.03083193488419,
+        "per_session_steady_mean_s": [
+          1.3834631093777716
+        ],
+        "per_session_steady_max_cumulative_delay_ms": [
+          0.0
+        ]
+      }
+    }
+  },
+  "problems": {
+    "sessions": [],
+    "controls": [],
+    "timing": [],
+    "parity": [],
+    "sha256": [],
+    "markers": []
+  },
+  "checks_passed": true,
+  "comparison_scope": "243-frame dump tensors and conditions; 243/957-frame MP4 bytes within each length in this process",
+  "bitwise_equivalence_verified": true
+}

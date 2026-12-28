@@ -1,0 +1,46 @@
+{
+  "run_source": "fda4ea39daf0ef57ed4c8aeddc12f6066ccfa032",
+  "candidate": "d90edf2eaa5c363fbbfe7b8f6f915af321e244b9",
+  "checks": {
+    "tests/diffusion/models/taomate_h3/test_qkv_pack.py": {
+      "check": "identical Python AST, non-comment tokens and directives",
+      "before": "575b11928e30999d9f539f94bf18f34f3915ab9ae5758b32fd3a1332d706b7a3",
+      "after": "bbbe50ce8d1a2d3fa82283582feecf45ad62235961990547524e5f990dde6213"
+    },
+    "tests/diffusion/models/taomate_h3/test_taomate_h3_cpu.py": {
+      "check": "identical Python AST, non-comment tokens and directives",
+      "before": "9bf2bd836d97d9cd7fce7f7ca0f88b45dd9488abcc3d470ed1bd9b2d90e16aee",
+      "after": "470eeba34f77c51de282a5eae4592e9c036b2f7f48636b538720fc3d663663d4"
+    },
+    "tests/diffusion/models/taomate_r1/test_taomate_r1_cpu.py": {
+      "check": "identical Python AST, non-comment tokens and directives",
+      "before": "6eb8d3e187c95e71df3ad0b4a9127cd9f086df073661083b87494e627dca0776",
+      "after": "790fee802223c46c2aac74c2468f94a91ad05069901ab9114e25e35697f135e1"
+    },
+    "vllm_omni/deploy/taomate_r1_usp2_realtime.yaml": {
+      "check": "identical parsed YAML",
+      "before": "4afd2ea005ba1e69678e83f61be57f364e71e0c81bab84922a2aaef2f886aedd",
+      "after": "e05f79786e89b5c21ed6251f94d7c54bc04ecae27b586b08c6bfced3080a7d3b"
+    },
+    "vllm_omni/diffusion/models/taomate_h3/attention.py": {
+      "check": "identical Python AST, non-comment tokens and directives",
+      "before": "45be2cb8f504cf60198493a0ed59f5117783942fc1d323d9e0a45d41d70142a9",
+      "after": "20957cf45ebb2cc9efd9139c77eee8cced534f475cc62d44e0d12947be0da992"
+    },
+    "vllm_omni/diffusion/models/taomate_h3/qkv_pack.py": {
+      "check": "identical Python AST, non-comment tokens and directives",
+      "before": "2473a64d61248e765bcc491a97c8552826b29ad9c5d7cd4403df2c063494037a",
+      "after": "68041c8365eb432a31d25de5efcf031e362443ffe8fde8794c204bb257784ff9"
+    },
+    "vllm_omni/diffusion/models/taomate_r1/condition_kv.py": {
+      "check": "identical Python AST, non-comment tokens and directives",
+      "before": "248ca05e230760cd5377bd96b9312f3e02cf52f09c9e335ca7bd7cf45dc99159",
+      "after": "d2827ffb0f875052944c9510f80a95ac0bb5fd36afbc391540ee48c1e7b34ca6"
+    },
+    "vllm_omni/diffusion/models/taomate_r1/pipeline.py": {
+      "check": "identical Python AST, non-comment tokens and directives",
+      "before": "fa03cbcf93a212fa7b02716ac3f89c9569ae2a020c3c7f810c2f6ac11157c3e0",
+      "after": "eeca82569146dc591da9a4089c3b015fa3dac8e192528fea8e9407dc8741af0d"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "smoke",
+    "frames": 107,
+    "arm": "DFX",
+    "dump": false
+  },
+  {
+    "name": "prime",
+    "frames": 243,
+    "arm": "-",
+    "dump": false
+  },
+  {
+    "name": "check_v1",
+    "frames": 243,
+    "arm": "-",
+    "dump": true
+  },
+  {
+    "name": "check_dfx",
+    "frames": 243,
+    "arm": "DFX",
+    "dump": true
+  },
+  {
+    "name": "short_1_v1",
+    "frames": 243,
+    "arm": "-",
+    "dump": false
+  },
+  {
+    "name": "short_1_dfx",
+    "frames": 243,
+    "arm": "DFX",
+    "dump": false
+  },
+  {
+    "name": "long_1_v1",
+    "frames": 957,
+    "arm": "-",
+    "dump": false
+  },
+  {
+    "name": "long_1_dfx",
+    "frames": 957,
+    "arm": "DFX",
+    "dump": false
+  }
+]
